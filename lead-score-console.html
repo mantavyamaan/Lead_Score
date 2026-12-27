@@ -74,9 +74,9 @@ span.metal, b.metal { display: inline-block; }
 .brand svg { margin: 0 -6px 0 -6px; transition: transform 0.25s var(--glide); }
 .brand:hover svg { transform: translateX(-3px); }
 .tools, .seg { position: relative; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 4px; padding: 5px 5px 8px; border-radius: 15px; background: #000; box-shadow: inset 0 3px 8px #000, inset 0 0 0 1px var(--line), 0 1px 0 rgba(255, 255, 255, 0.2); }
-.tools a, .seg button { display: grid; place-items: center; min-height: 38px; padding: 0 16px; border-radius: 11px; font-size: 0.95rem; font-weight: 600; color: var(--muted); white-space: nowrap; transition: color 0.2s; }
-.tools a:hover, .seg button:hover { color: #fff; }
-.tools [aria-current], .seg [aria-selected="true"], .seg [aria-checked="true"], .tools [aria-current]:hover, .seg [aria-selected="true"]:hover, .seg [aria-checked="true"]:hover { background: var(--steel); color: #000; box-shadow: inset 0 1px 0 #fff, 0 2px 0 #8b8e9a, 0 4px 0 #4b4d57, 0 0 34px -8px rgba(255, 255, 255, 0.6); }
+.tools a, .seg button, .seg a { display: grid; place-items: center; min-height: 38px; padding: 0 16px; border-radius: 11px; font-size: 0.95rem; font-weight: 600; color: var(--muted); white-space: nowrap; transition: color 0.2s; }
+.tools a:hover, .seg button:hover, .seg a:hover { color: #fff; }
+:is(.tools, .seg) [aria-current], .seg [aria-selected="true"], .seg [aria-checked="true"], .picks [aria-checked="true"], :is(.tools, .seg) [aria-current]:hover, .seg [aria-selected="true"]:hover, .seg [aria-checked="true"]:hover, .picks [aria-checked="true"]:hover { background: var(--steel); color: #000; box-shadow: inset 0 1px 0 #fff, 0 2px 0 #8b8e9a, 0 4px 0 #4b4d57, 0 0 34px -8px rgba(255, 255, 255, 0.6); }
 .repo { justify-self: end; font-weight: 500; font-size: 0.97rem; color: var(--muted); padding: 8px 0; transition: color 0.2s; }
 .repo:hover { color: #fff; }
 
@@ -89,7 +89,11 @@ span.metal, b.metal { display: inline-block; }
 .scene::after { content: ''; position: absolute; inset: auto 0 0; height: 90px; background: linear-gradient(transparent, var(--bg)); }
 .cols { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 44px; align-items: start; }
 .stage { position: sticky; top: var(--nav); height: calc(100vh - var(--nav)); height: calc(100svh - var(--nav)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; padding: clamp(14px, 3svh, 30px) 0 clamp(14px, 3svh, 28px); }
-.kind { color: var(--muted); font-weight: 500; font-size: 0.97rem; margin-bottom: 8px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px 18px; min-height: 26px; margin-bottom: 8px; }
+.kind { color: var(--muted); font-weight: 500; font-size: 0.97rem; }
+.versions { padding: 4px 4px 7px; border-radius: 13px; }
+.versions a { display: block; min-height: 0; text-align: center; padding: 5px 13px 6px; border-radius: 9px; font-size: 0.92rem; line-height: 1.4; }
+.versions i { margin-left: 4px; font-weight: 500; opacity: 0.68; }
 h1 { font-size: clamp(1.9rem, min(3.2vw, 5.6svh), 3rem); font-weight: 660; letter-spacing: -0.045em; }
 .verdict { color: var(--muted); font-size: clamp(1rem, 2.1svh, 1.12rem); max-width: 40em; margin-top: 12px; min-height: 3.1em; text-wrap: pretty; }
 .verdict b { color: #fff; font-weight: 640; }
@@ -105,6 +109,8 @@ h1 { font-size: clamp(1.9rem, min(3.2vw, 5.6svh), 3rem); font-weight: 660; lette
 .tags b { font-weight: 600; color: #e8e9f0; transition: color 0.25s; }
 .tight .tags i { display: none; }
 .tags i { color: var(--muted); font-size: 0.86rem; transition: color 0.25s; }
+.tags .own b::before, .own .who b::before, .own th span::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 8px; background: currentColor; transform: translateY(-2px) rotate(45deg); }
+.tags .own b::before { margin-right: 6px; }
 .tags .over b { color: #fff; }
 .tags .on { background: #fff; text-shadow: none; box-shadow: 0 0 26px -4px rgba(255, 255, 255, 0.8); z-index: 1; }
 .tags .on b, .tags .on i { color: #000; }
@@ -237,6 +243,21 @@ code { font: 0.86em ui-monospace, 'SF Mono', Menlo, monospace; color: var(--quie
 .risk small { grid-column: 1 / -1; font-size: 0.9rem; color: var(--muted); }
 .risk > input, .risk > .seg { grid-column: 1 / -1; margin-top: 8px; }
 
+/* an answer that makes no difference while another one is set as it is */
+.field > * { transition: opacity 0.25s; } .idle > * { opacity: 0.45; }
+
+/* the role: which three factors are added, and what weighs more */
+.roles { padding: 18px 20px 20px; margin-bottom: 20px; }
+.roles > * { position: relative; z-index: 4; }
+.roles h2 { font: 640 1.14rem/1.25 var(--display); font-stretch: 116%; letter-spacing: -0.02em; }
+.picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 12px 0 14px; padding: 5px 5px 9px; border-radius: 15px; background: #000; box-shadow: inset 0 3px 8px #000, inset 0 0 0 1px var(--line), 0 1px 0 rgba(255, 255, 255, 0.2); }
+.picks button { min-height: 42px; padding: 0 6px; border-radius: 11px; font-size: 0.95rem; font-weight: 600; color: var(--muted); transition: color 0.2s; }
+.picks button:hover { color: #fff; }
+.roles p { color: var(--muted); font-size: 0.95rem; } .roles p b { color: #fff; font-weight: 600; }
+.part { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 0 6px 0 4px; } .part ~ .part { margin-top: 14px; }
+.part h2 { font: 640 1.14rem/1.25 var(--display); font-stretch: 116%; letter-spacing: -0.02em; }
+.part button { color: var(--muted); font-size: 0.93rem; font-weight: 550; padding: 6px 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, 0.35); } .part button:hover { color: #fff; }
+
 /* growth: who it is about, and the months */
 .person { display: grid; grid-template-columns: 1.1fr 1fr 0.8fr; gap: 14px; padding: 16px 20px 20px; margin-bottom: 20px; }
 .person > div { position: relative; z-index: 4; display: grid; gap: 6px; align-content: end; }
@@ -267,7 +288,7 @@ code { font: 0.86em ui-monospace, 'SF Mono', Menlo, monospace; color: var(--quie
 .ground { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; background: var(--land) 62% 30% / cover no-repeat; opacity: 0.55; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 34%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 34%, #000 72%, transparent); }
 section[id="how"], section[id="ideas"] { position: relative; padding-block: clamp(70px, 8vw, 118px); }
 section[id="how"]::before, section[id="ideas"]::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28) 20% 80%, transparent); }
-#ideas { padding-top: 0 !important; } #ideas::before { content: none !important; }
+#ideas, #versions { padding-top: 0 !important; } #ideas::before { content: none !important; }
 h2 { font-size: clamp(2.3rem, 5vw, 4.3rem); font-weight: 660; letter-spacing: -0.05em; }
 .sub { color: var(--muted); font-size: 1.12rem; max-width: 46em; margin-top: 20px; }
 .sum { display: flex; align-items: stretch; gap: 14px; margin-top: 46px; }
@@ -296,6 +317,13 @@ tr:last-child > * { border: 0; } .foot > * { border-top: 1px solid var(--line-st
 .ideas h3 { font-size: 1.24rem; line-height: 1.2; font-weight: 650; letter-spacing: -0.03em; min-height: 2.4em; }
 .ideas p { color: var(--muted); font-size: 0.97rem; margin-top: 10px; }
 .ideas svg * { vector-effect: non-scaling-stroke; }
+/* the two versions of one tool, side by side */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 46px; }
+.pair article { display: flex; flex-direction: column; padding: 28px 32px 32px; } .pair article > * { position: relative; z-index: 4; }
+.pair h3 { font-size: 1.7rem; font-weight: 650; letter-spacing: -0.035em; } .pair article > p { color: var(--muted); margin: 10px 0 18px; }
+.pair dl { margin-bottom: 24px; } .pair dl div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); } .pair dt { color: var(--muted); } .pair dd { font-weight: 600; }
+.pair .btn { width: fit-content; margin-top: auto; } .pair article > .now { display: flex; align-items: center; min-height: 50px; margin: auto 0 0; color: #fff; font-weight: 600; } .pair .now::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px 2px rgba(255, 255, 255, 0.8); margin-right: 12px; }
+.here { background: linear-gradient(155deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.05) 46%, rgba(255, 255, 255, 0.1)), #0a0a0f; }
 .faint { fill: none; stroke: rgba(255, 255, 255, 0.24); } .soft, .soft * { fill: rgba(255, 255, 255, 0.05); stroke: rgba(255, 255, 255, 0.5); stroke-width: 1.4; } .hard { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 path.fill { fill: #fff; } .dash { fill: none; stroke: rgba(255, 255, 255, 0.6); stroke-dasharray: 3 5; } .dots * { fill: #fff; } circle.ring, rect.ring { fill: rgba(255, 255, 255, 0.04); stroke: rgba(255, 255, 255, 0.6); stroke-width: 1.4; } .bars rect { fill: #d5d8e1; }
 .ideas text { font: 500 11.5px 'Mona Sans', sans-serif; fill: var(--quiet); text-anchor: middle; }
@@ -316,11 +344,11 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
 
 /* ─── ROOM ─────────────────────────────────────────────────── */
 @media (min-width: 1021px) {
-  @media (max-height: 760px) { .notes { margin-top: 6px; } .meter { margin-top: 4px; } .kind { display: none; } .verdict { margin-top: 8px; min-height: 2.9em; } }
+  @media (max-height: 760px) { .notes { margin-top: 6px; } .meter { margin-top: 4px; } .top { min-height: 0; margin-bottom: 4px; } .top:not(:has(nav)) { display: none; } .verdict { margin-top: 8px; min-height: 2.9em; } }
   @media (max-height: 590px) { .scene { position: absolute; top: 0; left: 0; right: 0; height: 660px; margin: 0; } .stage { position: relative; top: 0; margin-top: var(--nav); height: calc(660px - var(--nav)); } }
 }
 @media (min-width: 1021px) { #ledger th div { display: grid; grid-template-columns: 7.6em minmax(0, 1fr); align-items: center; gap: 18px; padding-right: 40px; } #ledger th .rod { display: block; grid-column: auto; } #how .ledger thead th:first-child { width: 48%; } }
-@media (min-width: 1021px) and (max-width: 1240px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 28px; } .acts button { padding: 0 6px; gap: 5px; font-size: 0.88rem; } .fields { gap: 18px; } .tags button { font-size: 0.84rem; } .tags i { display: none; } .names { font-size: 0.8rem; } .ideas { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1021px) and (max-width: 1240px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 28px; } .acts button { padding: 0 6px; gap: 5px; font-size: 0.88rem; } .fields { gap: 18px; } .tags button { font-size: 0.84rem; } .tags i { display: none; } .names { font-size: 0.8rem; } .tight span:not(.on) b, .tight .on i { display: none; } .ideas { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 1020px) {
   :root { --nav: 62px; }
   .wrap { width: min(720px, 100% - 40px); }
@@ -349,9 +377,10 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
   [type="range"]::-webkit-slider-thumb { width: 32px; height: 32px; margin-top: -12px; } [type="range"]::-moz-range-thumb { width: 32px; height: 32px; }
   [type="range"]::-webkit-slider-runnable-track, [type="range"]::-moz-range-track { background-size: calc(16px + (100% - 32px) * var(--p)) 100%, auto; }
   .step { grid-template-columns: 50px minmax(0, 1fr) 50px; } .step input { height: 48px; }
-  .sum { display: grid; gap: 0; } .sum > i { justify-self: center; line-height: 1; padding: 8px 0 10px; }
+  .sum { display: grid; gap: 0; } .sum > i { justify-self: center; line-height: 1; padding: 8px 0 10px; } .sum > .paren { display: none; }
   .tile { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; padding: 16px 22px; } .tile span { text-align: right; } .tile b { font-size: 1.9rem; }
-  .proof { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 26px 24px; } .proof p { border: 0; padding: 0; } .proof math { font-size: 1.42rem; }
+  .pair { gap: 20px; } .pair article { padding: 24px 24px 28px; }
+  .proof { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 26px 24px; } .proof p { border: 0; padding: 0; } .proof math { font-size: min(1.42rem, 5.7vw); }
   .ideas { grid-template-columns: 1fr 1fr; gap: 20px; }
   footer .wrap { grid-template-columns: minmax(0, 1fr); }
 }
@@ -361,17 +390,21 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
   .rule { grid-template-columns: 30px minmax(0, 1fr) auto; } .rule .lamp { grid-row: 1; margin: 0; } .rule b { align-self: center; } .rule em { align-self: center; }
   .tools a { font-size: 0.88rem; } .legend { margin: 6px 0 14px; }
   .acts { justify-content: space-around; } .acts button { flex-direction: column; gap: 3px; padding: 7px 4px 5px; font-size: 0.8rem; min-width: 60px; } .acts svg { width: 22px; height: 22px; }
-  .bar { padding-inline: 12px; margin-inline: -8px; } .row, .risks, .person, .months, .past { margin-inline: -8px; }
+  .bar { padding-inline: 12px; margin-inline: -8px; } .row, .risks, .person, .roles, .months, .past { margin-inline: -8px; }
   .bar .seg button { font-size: 0.92rem; } .bar .seg i { display: none; }
   .person { grid-template-columns: 1fr 1fr; } .person > div:first-child { grid-column: 1 / -1; }
   .person input, .person select, .step input { font-size: 1rem; }
-  .notes > button { flex: 1 1 0; min-height: 54px; padding: 4px 13px 5px !important; font-size: 0.9rem; line-height: 1.25; text-align: left; } .notes > p { margin: 0; width: 100%; text-align: center; } .chain { width: 100%; justify-content: space-between; }
+  .notes > button { flex: 1 1 0; min-height: 54px; padding: 4px 13px 5px !important; font-size: 0.9rem; line-height: 1.25; text-align: left; } .notes > button:nth-of-type(3) { flex-basis: 100%; min-height: 44px; } .notes > p { margin: 0; width: 100%; text-align: center; } .chain { width: 100%; justify-content: space-between; }
   .ledger { padding: 24px 18px 14px; margin-inline: -8px; } th, td { padding: 10px 6px; font-size: 0.9rem; } thead th { font-size: 0.82rem; line-height: 1.25; vertical-align: bottom; }
-  .ideas, footer nav { grid-template-columns: minmax(0, 1fr); } .ideas h3 { min-height: 0; }
-  .proof, .tile, .ideas article { margin-inline: -8px; }
+  .ideas, .pair, footer nav { grid-template-columns: minmax(0, 1fr); } .ideas h3 { min-height: 0; }
+  .verdict { min-height: 4.65em; }
+  .versions a { min-height: 36px; padding: 7px 11px; font-size: 0.89rem; } .top { gap: 10px; } .picks button { font-size: 0.9rem; min-height: 46px; } .part button { min-height: 40px; }
+  .proof, .tile, .ideas article, .pair article { margin-inline: -8px; }
 }
-@media (max-width: 1020px) { summary { min-height: 44px; } .seg button { min-height: 42px; } }
-@media (max-width: 359px) { .brand svg { display: none; } .nav .wrap { gap: 8px; } .wrap { width: calc(100% - 28px); } .tools a { font-size: 0.75rem; padding: 0 2px; } .risk b { white-space: normal; overflow-wrap: anywhere; } .crown { margin-inline: -6px; } .acts button { min-width: 0; padding-inline: 2px; font-size: 0.75rem; } }
+@media (max-width: 1020px) { summary { min-height: 44px; } .seg button { min-height: 42px; } .part button { min-height: 44px; } }
+@media (max-width: 500px) { .versions i { display: none; } }
+@media (max-width: 379px) { .tools a { font-size: 0.82rem; padding: 0 3px; } .nav .wrap { gap: 9px; } }
+@media (max-width: 359px) { .picks button { font-size: 0.82rem; padding: 0 2px; } .brand svg { display: none; } .nav .wrap { gap: 8px; } .wrap { width: calc(100% - 28px); } .tools a { font-size: 0.75rem; padding: 0 2px; } .risk b { white-space: normal; overflow-wrap: anywhere; } .crown { margin-inline: -6px; } .acts button { min-width: 0; padding-inline: 2px; font-size: 0.75rem; } }
 @media (hover: none), (pointer: coarse) { body { cursor: auto; } .row:hover, .rule:hover, .btn:hover { transform: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .metal { color: CanvasText; } .metal::before, .metal::after { content: none; } }
@@ -818,10 +851,10 @@ const Scene=(()=>{
 const TAU=Math.PI*2, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t);
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lite=matchMedia("(max-width: 1020px), (hover: none) and (pointer: coarse)").matches;
-const RIDGE=0.655, WIDE=0.235, HIGH=0.52, DEEP=0.13, GAP=0.46, START=Math.PI+GAP, SWEEP=TAU-2*GAP, MOST=14;
+const RIDGE=0.655, WIDE=0.235, HIGH=0.52, DEEP=0.13, GAP=0.46, START=Math.PI+GAP, SWEEP=TAU-2*GAP, MOST=16;
 
 /* ─── WHAT IS SHOWN, AND WHAT IT IS MOVING TOWARD ──────────── */
-let at=[], half=[], stops=[], names=0;
+let at=[], half=[], toAt=[], toHalf=[], stops=[], names=0;
 const now={h:[],glow:[],score:0,raw:0,dead:0,lift:0}, want={h:[],glow:[],score:0,raw:0,dead:0,lift:1};
 const wave={at:0,since:-99}, sweep={since:-99};
 let clock=0, picked=-1, over=-1, host=null, crown=null, canvas=null, view=null, tags=[], onPick=()=>{}, grains=null, dirty=true;
@@ -849,6 +882,8 @@ function under(px,py){
   return [Math.atan2(x,-z), Math.hypot(x,z)];
 }
 const nearest=(px,py)=>{ const [a,r]=under(px,py); if(r<0.4||r>1.05) return -1; let b=-1,d=9; at.forEach((c,i)=>{ const e=apart(a-c)/half[i]; if(e<d){ d=e; b=i; } }); return b; };
+/* a canvas goes blank when it gets a size, even the same one */
+function fit(dpr){ const w=Math.round(cam.W*dpr), h=Math.round(cam.H*dpr); if(canvas.width!==w) canvas.width=w; if(canvas.height!==h) canvas.height=h; }
 function frame(){
   const C=canvas.getBoundingClientRect(), B=crown.getBoundingClientRect(); cam.W=canvas.clientWidth; cam.H=canvas.clientHeight;
   const small=B.width<620, side=small?14:92, tight=B.height<350, top=small?30:tight?22:44, low=small?6:tight?24:42; crown.classList.toggle("tight",tight); room=[B.width,B.height]; box=tags.map(el=>[el.offsetWidth,el.offsetHeight]);
@@ -1019,7 +1054,7 @@ function metal(){
   const common=P=>{ gl.useProgram(P.p); gl.uniform4fv(P.u("uL[0]"),hills); gl.uniform1i(P.u("uN"),names); gl.uniform4f(P.u("uCam"),cam.yaw,cam.pitch,cam.dist,cam.F); gl.uniform4f(P.u("uView"),cam.x,cam.y,cam.W,cam.H); gl.uniform1f(P.u("uTime"),clock%3600); gl.uniform1f(P.u("uLift"),now.lift); gl.uniform1f(P.u("uDead"),now.dead); };
   return {
     kind:"gl",
-    size(cap){ dpr=Math.min(devicePixelRatio||1,cap); canvas.width=Math.round(cam.W*dpr); canvas.height=Math.round(cam.H*dpr); },
+    size(cap){ dpr=Math.min(devicePixelRatio||1,cap); fit(dpr); },
     dust(data){ count=data.length/4; gl.bindBuffer(gl.ARRAY_BUFFER,dust); gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW); },
     draw(){
       hills=new Float32Array(MOST*4); for(let i=0;i<names;i++) hills.set([at[i],half[i],now.h[i],now.glow[i]],i*4);
@@ -1029,7 +1064,7 @@ function metal(){
         gl.useProgram(land.p); gl.uniform1f(u("uTime"),clock%3600); gl.uniform2f(u("uZ"),spots[0],spots[1]); gl.uniform2fv(u("uPlace[0]"),spots); gl.uniform4f(u("uC"),cam.x-pointer.x*14,cam.H*0.3,cam.W,cam.H); gl.uniform1f(u("uF"),cam.H*0.95); gl.uniform1f(u("uDpr"),dpr); gl.uniform1f(u("uAlpha"),0.6*now.lift); gl.uniform4f(u("uText"),...words); gl.uniform4f(u("uDisc"),cam.x,cam.y,cam.R,cam.R*0.78);
         gl.bindBuffer(gl.ARRAY_BUFFER,ground); gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,landIndex); gl.drawElements(gl.TRIANGLES,landSize,gl.UNSIGNED_INT,0); gl.clear(gl.DEPTH_BUFFER_BIT);
       }
-      common(disc); const u=disc.u, age=clock-sweep.since; gl.uniform1f(u("uScore"),now.score); gl.uniform1f(u("uRaw"),now.raw); gl.uniform1f(u("uRing"),age<1.2?mix(-0.2,1.3,age/1.2):9); gl.uniform2f(u("uWave"),wave.at,Math.min(clock-wave.since,9)); gl.uniform1fv(u("uStops[0]"),new Float32Array(stops));
+      common(disc); const u=disc.u, age=clock-sweep.since; gl.uniform1f(u("uScore"),now.score); gl.uniform1f(u("uRaw"),now.raw); gl.uniform1f(u("uRing"),age<1.2?mix(-0.2,1.3,age/1.2):9); gl.uniform2f(u("uWave"),wave.at,Math.min(clock-wave.since,9)); gl.uniform1fv(u("uStops[0]"),new Float32Array([0,1,2,3,4].map(i=>stops[i]??9)));
       gl.uniform2f(u("uLook"),cam.yaw*0.6+pointer.x*0.35+0.1*Math.sin(clock*0.5),0.05*Math.sin(clock*0.37)+pointer.y*0.08);
       gl.bindBuffer(gl.ARRAY_BUFFER,mesh); gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,index); gl.drawElements(gl.TRIANGLES,tri.length,gl.UNSIGNED_INT,0);
       if(!count) return;
@@ -1053,7 +1088,7 @@ function paper(){
   }
   return {
     kind:"2d", dust(){},
-    size(cap){ dpr=Math.min(devicePixelRatio||1,cap); canvas.width=Math.round(cam.W*dpr); canvas.height=Math.round(cam.H*dpr); },
+    size(cap){ dpr=Math.min(devicePixelRatio||1,cap); fit(dpr); },
     draw(){
       g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,cam.W,cam.H); g.lineJoin="round";
       const glow=g.createRadialGradient(cam.x,cam.y,0,cam.x,cam.y,cam.R*1.7); glow.addColorStop(0,"rgba(255,255,255,.1)"); glow.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=glow; g.fillRect(0,0,cam.W,cam.H);
@@ -1090,7 +1125,7 @@ function label(){
     const yaw=at[i]-cam.yaw, x=Math.sin(yaw), z=-Math.cos(yaw), back=ease(clamp((0.25-z)/0.7)), y=mix(foot[1],Math.min(foot[1],top[1]-12),back), px=mix(foot[0],mix(top[0],foot[0],Math.abs(x)),back);
     return [px+dx+w*0.5*clamp(x*1.5,-1,1), y+dy+t*mix(-0.3*back,0.5,ease(clamp((z-0.25)/0.3))), w, t];
   });
-  const keep=p=>{ p[0]=clamp(p[0],p[2]/2-8,room[0]-p[2]/2+8); p[1]=clamp(p[1],p[3]/2-10,room[1]-p[3]/2+6); };
+  const keep=p=>{ p[0]=clamp(p[0],p[2]/2-8,room[0]-p[2]/2+8); p[1]=clamp(p[1],p[3]/2-10,room[1]-p[3]/2-4); };
   for(let r=0;r<10;r++){
     for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){
       const a=P[i], b=P[j], ox=(a[2]+b[2])/2-4-Math.abs(a[0]-b[0]), oy=(a[3]+b[3])/2-3-Math.abs(a[1]-b[1]); if(ox<=0||oy<=0) continue;
@@ -1104,14 +1139,18 @@ function label(){
 
 /* ─── RUN ──────────────────────────────────────────────────── */
 const pointer={x:0,y:0,tx:0,ty:0,zx:0.6,zy:0.4,sx:0.6,sy:0.4}; let words=[0,0,0,0], last=0, seen=true, cap=2, slow=0, ticks=0, push_=0, sway=0, held=false, lost=false, quiet=0;
+let deep=640, wide_=0;
 function measure(){
+  /* on a phone the scene ends just under the crown, however long the text above it is */
+  if(wide_!==innerWidth){ wide_=innerWidth; deep=640; } const end=crown.getBoundingClientRect().bottom-host.getBoundingClientRect().top+34;
+  if(innerWidth<=1020&&end>deep) deep=Math.ceil(end/20)*20; const to=deep+"px"; if(host.style.getPropertyValue("--deep")!==to) requestAnimationFrame(()=>host.style.setProperty("--deep",to));
   frame(); const C=canvas.getBoundingClientRect(), T=document.querySelector(".stage header"); if(T){ const r=T.getBoundingClientRect(); words=[r.left-C.left+r.width/2,r.top-C.top+r.height/2,r.width*0.46,r.height*0.42]; }
-  view.size(cap); dirty=true;
+  view.size(cap); dirty=true; if(last&&seen){ view.draw(); label(); }
 }
 function step(dt){
   const k=still?1:1-Math.pow(0.0025,dt), near=(a,b)=>Math.abs(b-a)<0.0004?b:a+(b-a)*k; let moving=false;
   const go=(o,key,to)=>{ const v=near(o[key],to); if(v!==o[key]){ o[key]=v; moving=true; } };
-  for(let i=0;i<names;i++){ go(now.h,i,want.h[i]); go(now.glow,i,Math.max(want.glow[i],i===over?0.45:0)); }
+  for(let i=0;i<names;i++){ go(at,i,toAt[i]); go(half,i,toHalf[i]); go(now.h,i,want.h[i]); go(now.glow,i,Math.max(want.glow[i],i===over?0.45:0)); }
   go(now,"score",want.score); go(now,"raw",want.raw); go(now,"dead",want.dead);
   if(now.lift<1){ now.lift=still?1:Math.min(1,now.lift+dt/1.3); moving=true; }
   return moving;
@@ -1137,7 +1176,7 @@ function start(options){
   if(!view) view=paper(); document.documentElement.classList.add(view.kind==="gl"?"gl":"no-gl",lite?"lite":"wide");
   canvas.addEventListener("webglcontextlost",e=>{ e.preventDefault(); lost=true; });
   canvas.addEventListener("webglcontextrestored",()=>{ try{ view=metal(); lost=false; if(grains) view.dust(grains); measure(); }catch(e){ console.warn("The crown is off:",e); } });
-  new ResizeObserver(measure).observe(crown); new ResizeObserver(measure).observe(canvas);
+  new ResizeObserver(measure).observe(crown); new ResizeObserver(measure).observe(canvas); const head=document.querySelector(".stage header"); if(head) new ResizeObserver(measure).observe(head);
   new IntersectionObserver(e=>{ seen=e[0].isIntersecting; }).observe(crown);
   /* the mouse tilts the light a little; a drag turns the crown; a click picks a hill */
   addEventListener("pointermove",e=>{ if(e.pointerType!=="mouse") return; pointer.tx=e.clientX/innerWidth*2-1; pointer.ty=e.clientY/innerHeight*2-1; pointer.sx=(e.clientX/innerWidth-0.32)*4.4; pointer.sy=1.6-e.clientY/innerHeight*1.9; },{passive:true});
@@ -1151,11 +1190,16 @@ function start(options){
   measure(); document.fonts?.ready.then(measure); requestAnimationFrame(tick);
 }
 /* the hills of a model: how wide each one is follows from what it counts for */
+function places(weights){
+  const all=weights.reduce((a,b)=>a+b,0), part=weights.map(w=>0.42/names+0.58*w/all); let a=-part[0]*TAU/2;
+  toAt=[]; toHalf=[]; part.forEach(p=>{ toAt.push(a+p*TAU/2); toHalf.push(p*TAU/2*1.12); a+=p*TAU; });
+}
 function shape(weights,marks,labels){
-  names=weights.length; stops=marks; tags=labels; const all=weights.reduce((a,b)=>a+b,0), part=weights.map(w=>0.42/names+0.58*w/all); let a=-part[0]*TAU/2;
-  at=[]; half=[]; part.forEach(p=>{ at.push(a+p*TAU/2); half.push(p*TAU/2*1.12); a+=p*TAU; });
+  names=weights.length; stops=marks; tags=labels; places(weights); at=[...toAt]; half=[...toHalf];
   now.h=weights.map(()=>0); now.glow=weights.map(()=>0); want.h=weights.map(()=>0); want.glow=weights.map(()=>0); now.lift=0; dirty=true;
 }
+/* other weights: every hill moves to its new place, and the new ones grow from the ground */
+function reshape(weights,fresh){ places(weights); fresh.forEach(i=>{ now.h[i]=0; }); measure(); }
 function show(v){
   want.h=v.h.map(x=>Number.isFinite(x)?clamp(x,0.02,1.08):0.02); want.score=clamp(v.score||0,0,1); want.raw=clamp(v.raw||0,0,1); want.dead=v.dead?1:0; dirty=true;
   /* grains: a few for everyone, the rest by the points each factor adds */
@@ -1163,7 +1207,7 @@ function show(v){
   grains=new Float32Array(data); view.dust(grains); if(still) requestAnimationFrame(()=>{ dirty=true; });
 }
 const hash=n=>{ const s=Math.sin(n*12.9898+4.1)*43758.5453; return s-Math.floor(s); };
-return { still, lite, start, shape, show,
+return { still, lite, start, shape, reshape, show,
   pick(i){ picked=i; want.glow=want.glow.map((_,k)=>k===i?1:0); dirty=true; },
   pulse(i){ wave.at=at[i]; wave.since=clock; dirty=true; }, sweep(){ sweep.since=clock; dirty=true; }, get kind(){ return view?.kind; } };
 })();
@@ -1171,12 +1215,20 @@ return { still, lite, start, shape, show,
 <script>
 /* ============================================================
    THE SCREEN
-   The same for all four tools. MODEL says what to show and does the math.
+   The same for all seven tools. MODEL says what to show and does the math.
    ============================================================ */
 const App={
   site:"https://mantavyamaan.github.io/", code:"https://github.com/mantavyamaan/",
   tools:[["lead","Lead","Lead_Score/lead-score-console.html","Is this deal worth chasing?"],["employee","Employee","Employee_Score/employee-score-console.html","How well is someone really performing?"],
          ["project","Project","Project_Score/project-score-console.html","Should we take this project on?"],["growth","Growth","Growth_Model/growth-model-console.html","Is someone growing, month after month?"]],
+  /* three of the tools come in two versions */
+  versions:{
+    lead:[["lead","Full","Lead_Score/lead-score-console.html",{factors:10,answers:82,rules:7,risks:5,score:"0 to 100"},"Ten factors, looked at in detail. It knows which of them strengthen or repeat each other."],
+          ["lead-simple","Simplified","Lead_Score/simplified-lead-score-console.html",{factors:5,answers:42,rules:3,risks:1,score:"No ceiling"},"The five that matter most for closing a deal, weighed and added up."]],
+    employee:[["employee","Any role","Employee_Score/employee-score-console.html",{factors:12,answers:86,rules:7,risks:5,score:"0 to 100"},"Twelve parts of the job that matter whatever someone does."],
+              ["employee-role","By role","Employee_Score/role-specific-employee-score-console.html",{factors:15,answers:"132 to 139",rules:7,risks:5,score:"0 to 100"},"The same twelve, and three more for the role itself: sales, projects, HR, accounts, team manager or vendor manager."]],
+    project:[["project","Full","Project_Score/project-score-console.html",{factors:14,answers:167,rules:11,risks:7,score:"0 to 100"},"Fourteen factors, each with its own weight, and seven risk factors that can shrink the result."],
+             ["project-simple","Simplified","Project_Score/simplified-project-score-console.html",{factors:6,more:", and a bonus",answers:43,rules:5,risks:0,score:"No ceiling"},"Six factors worth 130 points in all, and a bonus for size and long-term value on top."]]},
   link:([,,path])=>App.site+path,
   save(name,text){ const a=document.createElement("a"), url=URL.createObjectURL(new Blob([text],{type:"application/json"})); a.href=url; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); return true; }
 };
@@ -1186,7 +1238,7 @@ const $=(q,el=document)=>el.querySelector(q), all=(q,el=document)=>[...el.queryS
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ok=Number.isFinite;
 const num=(v,d=MODEL.places)=>ok(v)?v.toFixed(d):"–", signed=(v,d=MODEL.places)=>ok(v)?(v<0?"−":"+")+Math.abs(v).toFixed(d):"–";
-const rupees=v=>ok(v)?"₹"+Math.round(v).toLocaleString("en-IN"):"";
+const cash=v=>!ok(v)?"":MODEL.currency==="$"?"$"+Math.round(v).toLocaleString("en-US"):"₹"+Math.round(v).toLocaleString("en-IN");
 const icon={
   tick:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>', cross:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11m0-11l-11 11"/></svg>',
   open:'<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>', back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>',
@@ -1197,22 +1249,24 @@ const icon={
 const count=["no","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen"], many=n=>count[n]??n;
 const grade=x=>!ok(x)?"":x<0.4?"low":x<0.6?"fair":x<0.8?"good":"excellent";
 const metal=(tag,text,more="")=>`<${tag} class="metal" data-t="${esc(text)}" ${more}>${esc(text)}</${tag}>`;
-const factors=()=>MODEL.factors, hills=()=>factors().filter(f=>!f.extra), max=MODEL.max;
+const factors=()=>MODEL.factors, hills=()=>factors().filter(f=>!f.extra), max=MODEL.max, family=MODEL.id.split("-")[0], versions=App.versions[family];
+const cap=t=>t[0].toUpperCase()+t.slice(1), theRisks=MODEL.risks.length===1?"the risk factor":"the risk factors";
 
 /* ─── ONE INPUT ────────────────────────────────────────────── */
 /* the kinds of input, whatever the model calls them */
 function kind(f){
   if(!Array.isArray(f)) return {key:f.key,label:f.label,hint:"",type:"count",step:1,pts:f.pts,neg:f.neg,cap:f.cap};
   const [key,label,hint,type]=f, base={key,label,hint};
+  if(typeof type==="object") return {...base,...type};
   if(type==="range01"||type==="r") return {...base,type:"slide",min:0,max:1};
   if(type==="range11") return {...base,type:"slide",min:-1,max:1};
   if(type==="toggle") return {...base,type:"switch"};
-  if(type==="money") return {...base,type:"money",step:1000};
+  if(type==="money") return {...base,type:"money",step:MODEL.steps?.[key]??1000};
   return {...base,type:"count",step:MODEL.steps?.[key]??(type==="f"?0.5:type==="n"&&MODEL.id==="project"?10:1),whole:type==="i"};
 }
 function field(i,f){
   const k=kind(f), id=`i${i}-${k.key}`, at=`data-i="${i}" data-key="${k.key}"`, hint=k.hint?`<small>${esc(k.hint)}</small>`:"";
-  if(k.type==="slide") return `<div class="field slide"><label for="${id}">${esc(k.label)}</label><output for="${id}"></output><input type="range" id="${id}" ${at} min="${k.min}" max="${k.max}" step="0.01">${hint}</div>`;
+  if(k.type==="slide") return `<div class="field slide"><label for="${id}">${esc(k.label)}</label><output for="${id}"></output><input type="range" id="${id}" ${at} min="${k.min}" max="${k.max}" step="${k.step??0.01}">${hint}</div>`;
   if(k.type==="switch") return `<div class="field"><span class="name" id="${id}-n">${esc(k.label)}</span><button type="button" class="switch" role="switch" id="${id}" aria-labelledby="${id}-n" ${at}><i></i><span></span></button>${hint}</div>`;
   const worth=k.pts?`<output class="worth">${k.neg?"−":"+"}${k.pts} each</output>`:k.type==="money"?`<output class="worth" for="${id}" data-money></output>`:"";
   const cap=k.cap?`<small class="cap">Counts up to ${k.cap}. <b>The rest adds nothing.</b></small>`:"";
@@ -1220,8 +1274,9 @@ function field(i,f){
 }
 
 /* ─── THE PAGE ─────────────────────────────────────────────── */
-const rows=()=>factors().map((f,i)=>`
-  <article class="row foil" id="f${i}">
+const rows=()=>{ const all=factors().map(row); return MODEL.role?`<div class="part"><h2>Only ${MODEL.role.at}</h2><button type="button" data-all>Open all</button></div>${all.slice(12).join("")}<div class="part"><h2>In every role</h2></div>${all.slice(0,12).join("")}`:all.join(""); };
+const row=(f,i)=>`
+  <article class="row foil${f.own?" own":""}" id="f${i}">
     <h3><button type="button" class="head" aria-expanded="false" aria-controls="f${i}-in">
       <span class="who"><b>${esc(f.name)}</b><small>${esc(f.ask)}</small></span>
       <span class="adds"><b data-add></b><small data-own></small></span>${icon.open}
@@ -1229,21 +1284,21 @@ const rows=()=>factors().map((f,i)=>`
     </button></h3>
     <div class="fold" id="f${i}-in"><div>
       ${groups(f,i)}
-      ${MODEL.formula==="points"||!MODEL.read().working?"":`<details class="working"><summary>Show the working</summary><dl></dl></details>`}
+      ${MODEL.formula==="points"||!MODEL.read().working?.[i]?"":`<details class="working"><summary>Show the working</summary><dl></dl></details>`}
     </div></div>
-  </article>`).join("");
+  </article>`;
 function groups(f,i){
   const plus=f.fields.filter(x=>!x.neg), minus=f.fields.filter(x=>x.neg);
   return (MODEL.points&&minus.length?`<p class="group">Adds points</p>`:"")+`<div class="fields">${plus.map(x=>field(i,x)).join("")}</div>`+(minus.length?`<p class="group">Takes points off</p><div class="fields">${minus.map(x=>field(i,x)).join("")}</div>`:"");
 }
-const tabs=[["factors",MODEL.points?"Points":"Factors",factors().length]].concat(MODEL.rules.length?[["rules","Hard rules",MODEL.rules.length]]:[],MODEL.risks.length?[["risks","Risk factors",MODEL.risks.length]]:[],MODEL.months?[["months","Months",""]]:[]);
+const tabs=[["factors",MODEL.points?"Points":"Factors",factors().filter(f=>!f.free).length]].concat(MODEL.rules.length?[["rules","Hard rules",MODEL.rules.length]]:[],MODEL.risks.length?[["risks",MODEL.risks.length>1?"Risk factors":"Risk factor",MODEL.risks.length]]:[],MODEL.months?[["months","Months",""]]:[]);
 const acts=[["random","Randomize","Fill in random answers"],["reset","Reset","Back to the sample"],["copy","Copy","Copy a summary"]].concat(MODEL.save?[["save","Export","Save your answers as a file"],["load","Import","Open a file you saved"]]:[]);
 const app=document.createElement("div"); app.id="app";
 app.innerHTML=`
 <a class="skip" href="#inputs">Skip to the inputs</a>
 <nav class="nav" aria-label="Main"><div class="wrap">
   <a class="brand" href="${App.site}#scoring" aria-label="Back to Mantavya Maan's portfolio">${icon.back}<span aria-hidden="true">MM</span><b>Portfolio</b></a>
-  <div class="tools">${App.tools.map(t=>`<a href="${App.link(t)}"${t[0]===MODEL.id?' aria-current="page"':""}>${t[1]}</a>`).join("")}</div>
+  <div class="tools">${App.tools.map(t=>`<a href="${App.link(t)}"${t[0]===family?' aria-current="page"':""}>${t[1]}</a>`).join("")}</div>
   <a class="repo" href="${App.code}${MODEL.repo}" target="_blank" rel="noopener">View the code</a>
 </div></nav>
 <div class="mini" id="mini" aria-hidden="true"><b></b><span></span><i><u></u></i></div>
@@ -1252,17 +1307,18 @@ app.innerHTML=`
     <div class="scene" id="scene"></div>
     <div class="wrap cols">
       <section class="stage" aria-label="Result">
-        <header><p class="kind">${esc(MODEL.kind)}</p>${metal("h1",MODEL.ask)}<p class="verdict" id="verdict"></p></header>
+        <header><div class="top"><p class="kind">${esc(MODEL.kind)}</p>${versions?`<nav class="seg versions" aria-label="Version" style="--n:2">${versions.map(v=>`<a href="${App.link(v)}"${v[0]===MODEL.id?' aria-current="page"':""} title="${esc(v[4])}">${v[1]} <i>${v[3].factors} factors</i></a>`).join("")}</nav>`:""}</div>${metal("h1",MODEL.ask,'id="ask"')}<p class="verdict" id="verdict"></p></header>
         <div class="crown" id="crown">
-          <div class="tags" aria-hidden="true">${hills().map((f,i)=>`<button type="button" tabindex="-1" data-pick="${i}"><b>${esc(f.name)}</b><i></i></button>`).join("")}</div>
-          <div class="score"><span class="delta" id="delta"></span><b class="metal" id="score" data-t="0">0</b><span class="of">${MODEL.points?"points this month":"out of "+max}</span></div>
+          <div class="tags" aria-hidden="true">${hills().map((f,i)=>`<button type="button" tabindex="-1" data-pick="${i}"${f.own?' class="own"':""}><b>${esc(f.name)}</b><i></i></button>`).join("")}</div>
+          <div class="score"><span class="delta" id="delta"></span><b class="metal" id="score" data-t="0">0</b><span class="of">${MODEL.of??(MODEL.points?"points this month":"out of "+max)}</span></div>
         </div>
-        <p class="legend">${MODEL.points?"Each hill is one area, taller with more points. The light around them is the month's total.":"Each hill is a factor: taller is a better answer, wider counts for more. The light around them is the score."}</p>
+        <p class="legend">${MODEL.points?"Each hill is one area, taller with more points. The light around them is the month's total.":`Each hill is a factor: taller is ${MODEL.open?"closer to its full mark":"a better answer"}, wider counts for more. ${MODEL.role?"Those with a diamond belong to the role.":"The light around them is the score."}`}</p>
         <div class="meter" id="meter" role="img"><div class="lane">${MODEL.stops.slice(1).map(s=>`<s style="left:${s/max*100}%"></s>`).join("")}<i class="lost"></i><i class="fill"></i><i class="pin"></i></div>
-          <div class="names">${MODEL.bands.map((b,i)=>`<span style="left:${MODEL.stops[i]/max*100}%;width:${((MODEL.stops[i+1]??max)-MODEL.stops[i])/max*100}%"><b>${b}</b><i>${MODEL.stops[i]}</i></span>`).join("")}</div></div>
+          <div class="names${MODEL.bands.slice(0,-1).some((b,i)=>(MODEL.stops[i+1]-MODEL.stops[i])/max*100<b.length*1.6)?" tight":""}">${MODEL.bands.map((b,i)=>`<span style="left:${MODEL.stops[i]/max*100}%;width:${((MODEL.stops[i+1]??max)-MODEL.stops[i])/max*100}%"><b>${b}</b><i>${MODEL.stops[i]}</i></span>`).join("")}</div></div>
         <div class="notes" id="notes"></div>
       </section>
       <section class="panel" id="inputs" aria-label="Inputs">
+        ${MODEL.role?`<div class="roles foil"><h2 id="role-name">Role</h2><div class="picks" role="radiogroup" aria-labelledby="role-name">${MODEL.role.list.map(([id,n])=>`<button type="button" role="radio" data-role="${id}">${n}</button>`).join("")}</div><p id="role-text"></p></div>`:""}
         <div class="bar foil">
           <div class="seg" role="tablist" aria-label="What to change" style="--n:${tabs.length}">${tabs.map(([id,name,n],i)=>`<button type="button" role="tab" id="t-${id}" aria-controls="p-${id}" aria-selected="${!i}"${i?' tabindex="-1"':""}>${name}${n?` <i>${n}</i>`:""}</button>`).join("")}</div>
           <div class="acts">${acts.map(([id,name,title])=>`<button type="button" data-act="${id}" title="${title}">${icon[id]}<span>${name}</span></button>`).join("")}</div>
@@ -1271,7 +1327,7 @@ app.innerHTML=`
         ${MODEL.who?`<div class="person foil"><div><label for="who">Employee</label><input type="text" id="who" autocomplete="off"></div><div><label for="role">Role</label><span class="pick"><select id="role">${MODEL.who.roles.map(([id,n])=>`<option value="${id}">${n}</option>`).join("")}</select>${icon.open}</span></div><div><label for="before">Points so far</label><input type="number" id="before" step="any" inputmode="numeric"></div></div>`:""}
         <div role="tabpanel" id="p-factors" aria-labelledby="t-factors" class="rows">${rows()}</div>
         ${MODEL.rules.length?`<div role="tabpanel" id="p-rules" aria-labelledby="t-rules" hidden><p class="lead">These are yes-or-no rules. If one fails, the score is zero, whatever the rest says.</p><div class="rules">${MODEL.rules.map(([n,t],i)=>`<button type="button" class="rule" role="switch" data-rule="${i}"><span class="lamp"></span><b>${esc(n)}</b><em></em><small>${esc(t)}</small></button>`).join("")}</div></div>`:""}
-        ${MODEL.risks.length?`<div role="tabpanel" id="p-risks" aria-labelledby="t-risks" hidden><p class="lead">Each of these can only shrink the score. 1.00 takes nothing off.</p><div class="risks foil">${MODEL.risks.map((r,i)=>`<div class="risk"><b id="r${i}-n">${esc(r.name)}</b><em></em><small>${esc(r.text)}</small>${r.options?`<div class="seg" role="radiogroup" aria-labelledby="r${i}-n" style="--n:${r.options.length}">${r.options.map(o=>`<button type="button" role="radio" data-risk="${i}" data-v="${o}">${o.toFixed(2)}</button>`).join("")}</div>`:`<input type="range" aria-labelledby="r${i}-n" data-risk="${i}" min="${r.min}" max="${r.max}" step="${r.step}">`}</div>`).join("")}</div></div>`:""}
+        ${MODEL.risks.length?`<div role="tabpanel" id="p-risks" aria-labelledby="t-risks" hidden><p class="lead">${MODEL.risks.length>1?"Each of these":"This"} can only shrink the score. 1.00 takes nothing off.</p><div class="risks foil">${MODEL.risks.map((r,i)=>`<div class="risk"><b id="r${i}-n">${esc(r.name)}</b><em></em><small>${esc(r.text)}${r.note?' <span data-note></span>':""}</small>${r.options?`<div class="seg" role="radiogroup" aria-labelledby="r${i}-n" style="--n:${r.options.length}">${r.options.map(o=>`<button type="button" role="radio" data-risk="${i}" data-v="${o}">${o.toFixed(2)}</button>`).join("")}</div>`:`<input type="range" aria-labelledby="r${i}-n" data-risk="${i}" min="${r.min}" max="${r.max}" step="${r.step}">`}</div>`).join("")}</div></div>`:""}
         ${MODEL.months?`<div role="tabpanel" id="p-months" aria-labelledby="t-months" hidden><div class="months foil"><h3>${metal("span","Close this month")}</h3><p>The points of this month join the total, and a new month starts from zero.</p><button type="button" class="btn solid" data-act="close">Close the month</button></div><div class="past foil" id="past"></div></div>`:""}
       </section>
     </div>
@@ -1280,7 +1336,7 @@ app.innerHTML=`
 </main>
 <footer><div class="wrap">
   <div><a class="brand" href="${App.site}#scoring"><span aria-hidden="true">MM</span><b>Mantavya Maan</b></a><p>Everything runs in your browser. Nothing you type leaves it.</p></div>
-  <nav aria-label="Other tools">${App.tools.filter(t=>t[0]!==MODEL.id).map(t=>`<a href="${App.link(t)}"><b>${t[1]} score</b><span>${t[3]}</span></a>`).join("")}</nav>
+  <nav aria-label="Other tools">${App.tools.filter(t=>t[0]!==family).map(t=>`<a href="${App.link(t)}"><b>${t[1]} score</b><span>${t[3]}</span></a>`).join("")}</nav>
 </div></footer>
 <p class="sr" id="say" aria-live="polite"></p><div class="toast" id="toast" role="status"></div>`;
 document.body.append(app);
@@ -1288,20 +1344,30 @@ document.body.append(app);
 /* ─── BELOW THE BENCH: HOW IT IS BUILT ─────────────────────── */
 function below(){
   const n=hills().length, math={
-    choquet:'<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><mfrac><mrow><msub><mi>C</mi><mi>μ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac></math>',
+    choquet:'<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><mi>W</mi><mo>·</mo><mfrac><mrow><msub><mi>C</mi><mi>μ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac></math>',
     sum:`<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>${n}</mn></munderover><msub><mi>w</mi><mi>i</mi></msub><msub><mi>X</mi><mi>i</mi></msub></math>`,
+    logs:`<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>${n}</mn></munderover><msub><mi>w</mi><mi>i</mi></msub><mspace width="0.17em"></mspace><mi>ln</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msub><mi>R</mi><mi>i</mi></msub><mo stretchy="false">)</mo></math>`,
+    parts:'<math display="block"><mi>S</mi><mo>=</mo><mi>G</mi><mo>·</mo><mo>(</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>6</mn></munderover><msub><mi>D</mi><mi>i</mi></msub><mo>+</mo><mi>B</mi><mo>)</mo></math>',
     points:'<math display="block"><msub><mi>E</mi><mi>t</mi></msub><mo>=</mo><msub><mi>E</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>8</mn></munderover><msub><mi>P</mi><mi>i</mi></msub><mo>+</mo><mi>R</mi><mo>−</mo><mi>D</mi></math>'}[MODEL.formula];
   const says={
-    choquet:"<b>G</b> is 1 while every hard rule passes, and 0 if one fails. <b>M</b> multiplies the risk factors. <b>C</b> is the Choquet integral, an average that also counts how factors strengthen or repeat each other. It is divided by the best value it could have.",
+    choquet:"<b>G</b> is 1 while every hard rule passes, and 0 if one fails. <b>M</b> multiplies the risk factors. <b>W</b> is 1 while every factor scores 0.50 or more, and a weaker factor lowers it, by up to three times its weight. <b>C</b> is the Choquet integral, an average that also counts how factors strengthen or repeat each other. It is divided by the best value it could have.",
     sum:"<b>G</b> multiplies the yes-or-no rules, so one failure means zero. <b>M</b> multiplies the risk factors. The sum weighs each factor <b>X</b> by its importance <b>w</b>.",
+    logs:"<b>G</b> is 1 while every hard rule passes, and 0 if one fails. <b>M</b> is the deal friction, from 0.5 to 1. The sum takes the logarithm of each factor's raw score <b>R</b>, and weighs it by its importance <b>w</b>.",
+    parts:"<b>G</b> multiplies the five yes-or-no rules, so one failure means zero. <b>D</b> is what each of the six factors earned. The bonus <b>B</b> adds three things: the size of the project, the client's value over time, and how much it helps the company's name.",
     points:"Each month <b>t</b> starts from the last total, adds the points <b>P</b> from eight areas and any recognition <b>R</b>, and takes off deductions <b>D</b>."}[MODEL.formula];
-  const cards={
+  const own=MODEL.cards??{}, cards={
+    logs:[own.logs?.[0]??"Better always helps, but less and less",own.logs?.[1]??"Every raw score goes through a logarithm. Going from weak to good lifts the score a lot, going from very good to perfect only a little.",
+      '<path class="faint" d="M20 108H270M20 108V12"/><path class="hard" d="M20 106C44 66 92 44 150 32S236 20 268 16"/><path class="dash" d="M20 106L128 12"/><g class="dots"><circle cx="268" cy="16" r="4"/></g><text x="226" y="46">no ceiling</text>'],
+    lift:["Some answers lift the rest","An agreed next step adds half to the raw score of momentum, and so does a deadline. The right kind of customer does the same for fit.",
+      '<path class="faint" d="M20 108H270"/><g class="bars"><rect x="48" y="66" width="40" height="42" rx="4"/><rect x="120" y="66" width="40" height="42" rx="4"/><rect x="192" y="66" width="40" height="42" rx="4"/></g><g class="soft"><rect x="120" y="45" width="40" height="19" rx="4"/><rect x="192" y="45" width="40" height="19" rx="4"/><rect x="192" y="24" width="40" height="19" rx="4"/></g><text x="68" y="124">neither</text><text x="140" y="124">one</text><text x="212" y="124">both</text>'],
+    change:["Every change to the scope costs","The scope score is divided by 1 plus 0.2 for each change since the start. After five changes, half of it is left.",
+      '<path class="faint" d="M20 108H270"/><g class="bars"><rect x="30" y="20" width="26" height="88" rx="3"/><rect x="70" y="34.700" width="26" height="73.300" rx="3"/><rect x="110" y="45.100" width="26" height="62.900" rx="3"/><rect x="150" y="53" width="26" height="55" rx="3"/><rect x="190" y="59.100" width="26" height="48.900" rx="3"/><rect x="230" y="64" width="26" height="44" rx="3"/></g><path class="dash" d="M20 64H270"/><text x="43" y="124">none</text><text x="243" y="124">five</text>'],
     bayes:["A long record counts for more","Nine good results out of ten say less than ninety out of a hundred. So a share is scored by its careful lower end, the 5% point of its Bayesian range.",
       '<path class="faint" d="M10 108H270"/><path class="soft" d="M20 107C70 104 90 44 150 44S226 104 262 107"/><path class="hard" d="M128 107C166 106 172 16 192 16S216 106 246 107"/><path class="dash" d="M62 108V74M160 108V60"/><text x="62" y="124">few results</text><text x="170" y="124">many</text>'],
-    fade:["Old news fades","The longer ago something was, or the more it is late, the less it adds. It falls quickly at first, then slowly.",
-      '<path class="faint" d="M20 108H270M20 108V12"/><path class="hard" d="M20 18C60 70 110 96 268 103"/><g class="dots"><circle cx="20" cy="18" r="5"/><circle cx="62" cy="62" r="4"/><circle cx="118" cy="87" r="3"/><circle cx="196" cy="99" r="2.300"/></g><text x="38" y="124">today</text><text x="236" y="124">long ago</text>'],
-    robust:["One odd answer can't take over","Inside a factor, an answer far away from the others is given less weight, so a single outlier can't drag the result with it.",
-      '<path class="faint" d="M14 84H266"/><g class="dots"><circle cx="168" cy="84" r="6"/><circle cx="186" cy="84" r="6"/><circle cx="204" cy="84" r="6"/><circle cx="220" cy="84" r="6"/></g><circle class="ring" cx="44" cy="84" r="6"/><path class="dash" d="M54 84H150"/><path class="hard" d="M190 70V34"/><text x="190" y="24">result</text><text x="44" y="112">outlier</text>'],
+    fade:[own.fade?.[0]??"Old news fades",own.fade?.[1]??"The longer ago something was, or the more it is late, the less it adds. It falls quickly at first, then slowly.",
+      '<path class="faint" d="M20 108H270M20 108V12"/><path class="hard" d="M20 18C60 70 110 96 268 103"/><g class="dots"><circle cx="20" cy="18" r="5"/><circle cx="62" cy="62" r="4"/><circle cx="118" cy="87" r="3"/><circle cx="196" cy="99" r="2.300"/></g><text x="38" y="124">'+(own.fade?.[2]??"today")+'</text><text x="236" y="124">'+(own.fade?.[3]??"long ago")+'</text>'],
+    robust:["One lucky answer can't take over","Inside a factor, an answer far above the others is given less weight. A bad answer always counts in full, so it can't be hidden.",
+      '<path class="faint" d="M14 84H266"/><g class="dots"><circle cx="60" cy="84" r="6"/><circle cx="76" cy="84" r="6"/><circle cx="94" cy="84" r="6"/><circle cx="112" cy="84" r="6"/></g><circle class="ring" cx="236" cy="84" r="6"/><path class="dash" d="M226 84H130"/><path class="hard" d="M90 70V34"/><text x="90" y="24">result</text><text x="236" y="112">too good</text>'],
     together:["Some factors work as a team",MODEL.pairs?`${MODEL.pairs.plus[0]} and ${MODEL.pairs.plus[1]} are worth more together than apart. ${MODEL.pairs.minus[0]} and ${MODEL.pairs.minus[1]} partly say the same thing, so together they count a little less.`:"",
       '<g class="soft"><circle cx="92" cy="62" r="40"/><circle cx="140" cy="62" r="40"/></g><path class="fill" d="M116 30A40 40 0 0 1 116 94A40 40 0 0 1 116 30Z"/><path class="hard" d="M196 62H224M210 48V76"/><text x="116" y="124">strong together</text><circle class="ring" cx="246" cy="62" r="12"/>'],
     enough:["More helps, up to a point","The fifth meeting adds less than the first. Counts stop adding once there are enough of them.",
@@ -1318,18 +1384,23 @@ function below(){
   };
   const list=MODEL.methods?MODEL.methods.map(m=>cards[m]):MODEL.guards.map((_,i)=>cards.guard(i));
   return `<div class="below"><div class="ground" aria-hidden="true"></div><section id="how"><div class="wrap">
-    <div class="calm">${metal("h2","How the score is built")}<p class="sub">${MODEL.built[0]} ${MODEL.points?"":`The result is multiplied by the hard rules and the risk factors.`} These are the numbers on your screen right now.</p></div>
+    <div class="calm">${metal("h2","How the score is built")}<p class="sub">${MODEL.built[0]} ${MODEL.points?"":`The result is multiplied by the hard rules${MODEL.risks.length?" and "+theRisks:""}.`} These are the numbers on your screen right now.</p></div>
     <div class="sum" id="sum"></div>
     <div class="proof foil"><div>${math}</div><p>${says}</p></div>
     <div class="ledger foil"><h3>${metal("span",MODEL.points?"Every area, in numbers":"Every factor, in numbers")}</h3><div class="scroll"><table><thead></thead><tbody id="ledger"></tbody></table></div></div>
   </div></section>
   <section id="ideas"><div class="wrap"><div class="calm">${metal("h2",MODEL.methods?"The ideas behind it":"What keeps it fair")}</div>
     <div class="ideas">${list.map(([t,d,svg])=>`<article class="foil"><svg viewBox="0 0 280 130" aria-hidden="true">${svg}</svg><h3>${metal("span",t)}</h3><p>${esc(d)}</p></article>`).join("")}</div>
-  </div></section></div>`;
+  </div></section>${versions?`
+  <section id="versions"><div class="wrap"><div class="calm">${metal("h2",family==="employee"?"Two ways to score":"Two versions")}<p class="sub">${family==="employee"?"Both score the same person. One fits every job, the other knows what matters in theirs.":"Both answer the same question. One goes deep, the other is quicker to fill in."}</p></div>
+    <div class="pair">${versions.map(v=>`<article class="foil${v[0]===MODEL.id?" here":""}"><h3>${metal("span",v[1])}</h3><p>${esc(v[4])}</p>
+      <dl><div><dt>Factors</dt><dd>${v[3].factors}${v[3].more??""}</dd></div><div><dt>Answers to give</dt><dd>${v[3].answers}</dd></div><div><dt>Hard rules</dt><dd>${v[3].rules}</dd></div><div><dt>Risk factors</dt><dd>${v[3].risks||"None"}</dd></div><div><dt>Score</dt><dd>${v[3].score}</dd></div></dl>
+      ${v[0]===MODEL.id?`<p class="now">You are here</p>`:`<a class="btn solid" href="${App.link(v)}">Open ${v[1].toLowerCase()==="by role"?"it by role":v[1]==="Any role"?"it for any role":"the "+v[1].toLowerCase()+" version"}</a>`}</article>`).join("")}</div>
+  </div></section>`:""}</div>`;
 }
 
 /* ─── STATE TO SCREEN ──────────────────────────────────────── */
-const el={score:$("#score"),delta:$("#delta"),verdict:$("#verdict"),notes:$("#notes"),meter:$("#meter"),mini:$("#mini"),say:$("#say"),toast:$("#toast"),sum:$("#sum"),ledger:$("#ledger")};
+const el={ask:$("#ask"),score:$("#score"),delta:$("#delta"),verdict:$("#verdict"),notes:$("#notes"),meter:$("#meter"),mini:$("#mini"),say:$("#say"),toast:$("#toast"),sum:$("#sum"),ledger:$("#ledger")};
 let now=null, shown=0, rolling=0, before=null, calm=0, talk=0;
 
 /* every input shows what the model holds */
@@ -1342,41 +1413,48 @@ function fill(){
     capped(x,v);
   });
   all("[data-risk]").forEach(x=>{ const v=MODEL.risk(+x.dataset.risk); if(x.type==="range"){ x.value=v; slid(x,v); } else x.setAttribute("aria-checked",+x.dataset.v===v); });
+  if(MODEL.role) all("[data-role]").forEach(x=>x.setAttribute("aria-checked",x.dataset.role===MODEL.role.id));
   if(MODEL.who){ $("#who").value=MODEL.who.name; $("#role").value=MODEL.who.role; $("#before").value=MODEL.who.before; }
 }
-function slid(x,v){ x.style.setProperty("--p",clamp((v-x.min)/(x.max-x.min))); const o=x.parentElement.querySelector("output"); if(o) o.textContent=ok(+v)?(+v).toFixed(2):"–"; x.setAttribute("aria-valuetext",(+v).toFixed(2)); }
-function money(x,v){ const o=x.closest(".field").querySelector("[data-money]"); if(o) o.textContent=rupees(+v); }
+function slid(x,v){ x.style.setProperty("--p",clamp((v-x.min)/(x.max-x.min))); const o=x.parentElement.querySelector("output"); const t=(+v).toFixed(x.step==="0.1"?1:2); if(o) o.textContent=ok(+v)?t:"–"; x.setAttribute("aria-valuetext",t); }
+function money(x,v){ const o=x.closest(".field").querySelector("[data-money]"); if(o) o.textContent=cash(+v); }
 function capped(x,v){ const f=x.closest(".field"); if(!f||!f.querySelector(".cap")) return; const k=factors()[+x.dataset.i].fields.find(q=>q.key===x.dataset.key); f.classList.toggle("over",v>k.cap); }
 
 function words(r){
-  const names=hills().map(f=>f.name), good=r.add.slice(0,names.length), top=good.indexOf(Math.max(...good)), low=(MODEL.points?good:r.x).indexOf(Math.min(...(MODEL.points?good:r.x)));
+  const names=hills().map(f=>f.name), good=r.add.slice(0,names.length), top=good.indexOf(Math.max(...good)), marks=MODEL.points?good:r.x.filter((_,i)=>!factors()[i].free), low=marks.indexOf(Math.min(...marks));
   if(!ok(r.score)) return ["No score","These answers can't be scored together. Try another number in the field you just changed."];
   const failed=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).map(x=>x[0]);
   if(failed.length) return ["Stopped",`${failed.length===1?`One hard rule fails (${failed[0]})`:`${failed.length} hard rules fail (${failed.slice(0,2).join(", ")}${failed.length>2?" and more":""})`}, so the score is zero whatever the rest says.`];
-  const name=MODEL.bands[r.index]??"Zero";
+  const name=(MODEL.heads??MODEL.bands)[r.index]??"Zero";
   if(MODEL.points) return [`${name==="Low"?"A low month":name==="Solid"?"A solid month":name==="Strong"?"A strong month":name==="Exceptional"?"An exceptional month":"An outstanding month"}`,good[top]>0?`${names[top]} adds the most, ${signed(good[top])}. ${names[low]} adds the least, ${signed(good[low])}.`:"No points yet. Open an area and add what was done."];
-  return [name,`${names[top]} lifts the score the most, by ${num(good[top])} points. ${names[low]} is the weakest factor, at ${num(r.x[low])}.`];
+  const weak=r.own?.[low]??num(r.x[low]);
+  if(MODEL.advice) return [name,`${MODEL.advice[r.index]} ${names[top]} adds the most, ${num(good[top])} points. ${names[low]} is the weakest, at ${weak}.`];
+  return [name,`${names[top]} lifts the score the most, by ${num(good[top])} points. ${names[low]} is the weakest factor, at ${weak}.`];
 }
 function notes(r){
   if(MODEL.points) return `<div class="chain"><span><b>${num(r.before)}</b>so far</span><i>${r.score<0?"−":"+"}</i><span><b>${num(Math.abs(r.score))}</b>this month</span><i>=</i><span><b>${num(r.total)}</b>in total</span></div><p>${esc(r.standing)}</p>`;
   const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, n=MODEL.rules.length, off=Math.round((1-r.M)*100);
-  return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button><button type="button" data-go="risks">${off?'<i class="swatch"></i>':""}${off?`Risk factors take ${off}% off`:r.M<1?"Risk factors take less than 1% off":"Risk factors take nothing off"}</button>`;
+  return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button>${MODEL.risks.length?`<button type="button" data-go="risks">${off?'<i class="swatch"></i>':""}${MODEL.risks.length>1?"Risk factors take":MODEL.risks[0].name+" takes"} ${off?off+"% off":r.M<1?"less than 1% off":"nothing off"}</button>`:""}${r.weak<1?`<button type="button" data-go="factors"><i class="swatch"></i>${weakest(r)} ${Math.round((1-r.weak)*100)||"less than 1"}% off</button>`:""}`;
 }
+/* factors under half pull the whole score down */
+const weakest=r=>{ const w=factors().filter((_,i)=>r.x[i]<0.5); return w.length===1?`Weak ${w[0].name} takes`:`${many(w.length)[0].toUpperCase()+many(w.length).slice(1)} weak factors take`; };
 /* the sum on your screen, in tiles */
 function sum(r){
-  const tile=(v,t,c="")=>`<div class="tile foil ${c}">${metal("b",v)}<span>${t}</span></div>`, sign=s=>`<i>${s}</i>`;
+  const tile=(v,t,c="")=>`<div class="tile foil ${c}">${metal("b",v)}<span>${t}</span></div>`, sign=(s,c="")=>`<i${c&&` class="${c}"`}>${s}</i>`;
   if(MODEL.points){ const areas=r.score-r.bonus+r.off; return tile(num(r.before),"points so far")+sign(areas<0?"−":"+")+tile(num(Math.abs(areas)),"from the eight areas")+sign("+")+tile(num(r.bonus),"recognition")+sign("−")+tile(num(r.off),"taken off")+sign("=")+tile(num(r.total),esc(r.standing.toLowerCase()),"end"); }
-  const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length;
-  return tile("100","the highest score")+sign("×")+tile(String(r.G),bad?`${many(bad)} hard ${bad===1?"rule fails":"rules fail"}`:"every hard rule passes")+sign("×")+tile(num(r.M,r.M*100%1>0.001&&r.M*100%1<0.999?3:2),`${many(MODEL.risks.length)} risk factors, multiplied`)+sign("×")+tile(num(r.core,4),MODEL.formula==="sum"?`${many(hills().length)} factors, weighed and added`:`${many(hills().length)} factors, blended`)+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
+  const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, rule=tile(String(r.G),bad?`${many(bad)} hard ${bad===1?"rule fails":"rules fail"}`:"every hard rule passes");
+  if(MODEL.formula==="parts") return sign("(","paren")+tile(num(r.core),"six factors, added up")+sign("+")+tile(num(r.bonus),"the bonus")+sign(")","paren")+sign("×")+rule+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
+  return tile("100",MODEL.open?"turns it into points":"the highest score")+sign("×")+rule+sign("×")+tile(num(r.M,r.M*100%1>0.001&&r.M*100%1<0.999?3:2),MODEL.risks.length>1?`${many(MODEL.risks.length)} risk factors, multiplied`:esc(MODEL.risks[0].name.toLowerCase()))+sign("×")+(r.weak<1?tile(num(r.weak,4),(n=>n===1?"one weak factor":`${many(n)} weak factors`)(factors().filter((_,i)=>r.x[i]<0.5).length))+sign("×"):"")+tile(num(r.core,4),MODEL.formula==="choquet"?`${many(hills().length)} factors, blended`:`${many(hills().length)} factors, weighed and added`)+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
 }
 function ledger(r){
-  const head=MODEL.points?["Area","Points","Share of a full month"]:["Factor","Own score",...(r.counted?["As it counts"]:[]),"Weight","Adds"];
+  const head=MODEL.points?["Area","Points","Share of a full month"]:MODEL.head?["Factor",...MODEL.head,"Adds"]:["Factor","Own score",...(r.counted?["As it counts"]:[]),"Weight","Adds"];
   $("thead",el.ledger.parentElement).innerHTML="<tr>"+head.map(h=>`<th scope="col">${h}</th>`).join("")+"</tr>";
   const body=MODEL.points?hills().map((f,i)=>[f.name,signed(r.add[i]),Math.round(clamp(r.x[i])*100)+"%"]).concat(r.bonus?[["Recognition",signed(r.bonus),""]]:[],r.off?[["Points taken off",signed(-r.off),""]]:[])
+    :r.cells?hills().map((f,i)=>[f.name,...r.cells[i],signed(r.add[i])])
     :hills().map((f,i)=>[f.name,num(r.x[i],3),...(r.counted?[num(r.counted[i],3)]:[]),f.weight.toFixed(MODEL.formula==="sum"?2:3),signed(r.add[i])]);
   const most=Math.max(1e-9,...r.add.map(Math.abs)), rod=i=>i<hills().length?`<i class="rod"><i style="width:${(clamp(Math.abs(r.add[i]||0)/most)*100).toFixed(1)}%"></i></i>`:"";
-  const foot=MODEL.points?[["This month",signed(r.score),""],["In total",num(r.total),""]]:[["The score","",...(r.counted?[""]:[]),"",num(r.score)]];
-  el.ledger.innerHTML=body.map((c,k)=>`<tr${r.add[k]<0?' class="minus"':""}>${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row"><div><span>${esc(x)}</span>${rod(k)}</div></th>`).join("")}</tr>`).join("")+foot.map(c=>`<tr class="foot">${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row">${x}</th>`).join("")}</tr>`).join("");
+  const foot=MODEL.points?[["This month",signed(r.score),""],["In total",num(r.total),""]]:[["The score",...head.slice(1,-1).map(()=>""),num(r.score)]];
+  el.ledger.innerHTML=body.map((c,k)=>`<tr class="${r.add[k]<0?"minus":""}${factors()[k]?.own?" own":""}">${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row"><div><span>${esc(x)}</span>${rod(k)}</div></th>`).join("")}</tr>`).join("")+foot.map(c=>`<tr class="foot">${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row">${x}</th>`).join("")}</tr>`).join("");
 }
 function put(v){ const t=num(v); el.score.textContent=t; el.score.dataset.t=t; el.score.style.setProperty("--len",Math.max(t.replace(".","").length+(t.includes(".")?0.4:0),2.4)); }
 function roll(to){
@@ -1387,23 +1465,24 @@ function roll(to){
 /* touched: the factor that was changed, or -1 */
 function paint(touched=-1,quiet=false){
   const r=now=MODEL.read(), label=(r.band||"").toLowerCase(), dead=r.G===0||!ok(r.score); r.index=dead&&!MODEL.points?-1:MODEL.bands.findIndex(b=>label.startsWith(b.toLowerCase()));
-  const part=clamp((ok(r.score)?r.score:0)/max), raw=clamp((r.M?r.score/r.M:0)/max), most=Math.max(0.001,...r.add.map(a=>Math.abs(a)||0));
+  const part=clamp((ok(r.score)?r.score:0)/max), raw=clamp((r.M?r.score/r.M/(r.weak??1):0)/max), most=Math.max(0.001,...r.add.map(a=>Math.abs(a)||0));
   if(!quiet&&ok(r.score)){ before??=ok(shown)?shown:r.score; const d=r.score-before; el.delta.textContent=Math.abs(d)<0.005?"":signed(d); el.delta.classList.toggle("on",Math.abs(d)>=0.005); clearTimeout(calm); calm=setTimeout(()=>{ before=null; el.delta.classList.remove("on"); },2600); }
   roll(r.score);
   const [head,rest]=words(r); el.verdict.innerHTML=`<b>${esc(head)}.</b> ${esc(rest)}`; el.notes.innerHTML=notes(r);
   document.documentElement.classList.toggle("dead",dead);
   el.meter.style.setProperty("--s",part); el.meter.style.setProperty("--raw",Math.max(part,raw)); el.meter.classList.toggle("off",r.score>max);
-  el.meter.setAttribute("aria-label",`${num(r.score)} ${MODEL.points?"points":"out of "+max}, ${head}`); all(".names span",el.meter).forEach((x,i)=>x.classList.toggle("on",i===r.index));
+  el.meter.setAttribute("aria-label",`${num(r.score)} ${MODEL.points||MODEL.open?"points":"out of "+max}, ${head}`); all(".names span",el.meter).forEach((x,i)=>x.classList.toggle("on",i===r.index));
   $("b",el.mini).textContent=num(r.score); $("span",el.mini).textContent=head; el.mini.style.setProperty("--s",part);
   factors().forEach((f,i)=>{
     const row=$("#f"+i); if(!row) return; const a=r.add[i];
-    $("[data-add]",row).textContent=signed(a); $("[data-own]",row).textContent=f.extra?"points":MODEL.points?"points":`${num(r.x[i])}, ${grade(r.x[i])}`;
+    $("[data-add]",row).textContent=signed(a); $("[data-own]",row).textContent=f.extra?"points":MODEL.points?"points":f.free?"no limit":`${r.own?.[i]??num(r.x[i])}, ${grade(r.x[i])}`;
     $(".rod i",row).style.width=clamp(Math.abs(a||0)/most)*100+"%"; row.classList.toggle("minus",a<0); row.style.setProperty("--g",MODEL.points?0.8:clamp(0.35+0.65*(r.x[i]||0)));
-    const dl=$(".working dl",row); if(dl&&r.working) dl.innerHTML=r.working[i].map(([n,c,v])=>`<div><dt>${esc(n)} <code>${esc(c)}</code></dt><dd>${esc(v)}</dd></div>`).join("")+`<div class="end"><dt>Score of this factor</dt><dd>${num(r.x[i],4)}</dd></div>`+(r.counted&&Math.abs(r.counted[i]-r.x[i])>1e-9?`<div><dt>Stretched, as it counts</dt><dd>${num(r.counted[i],4)}</dd></div>`:"");
+    const dl=$(".working dl",row); if(dl&&r.working?.[i]) dl.innerHTML=r.working[i].map(([n,c,v])=>`<div><dt>${esc(n)} <code>${esc(c)}</code></dt><dd>${esc(v)}</dd></div>`).join("")+`<div class="end"><dt>Score of this factor</dt><dd>${r.ends?.[i]??num(r.x[i],4)}</dd></div>`+(r.counted&&Math.abs(r.counted[i]-r.x[i])>1e-9?`<div><dt>Stretched, as it counts</dt><dd>${num(r.counted[i],4)}</dd></div>`:"");
   });
-  all(".tags button").forEach((x,i)=>{ $("i",x).textContent=MODEL.points?signed(r.add[i]):num(r.x[i]); });
+  all(".tags button").forEach((x,i)=>{ $("i",x).textContent=MODEL.points?signed(r.add[i]):r.tag?.[i]??r.own?.[i]??num(r.x[i]); });
+  if(MODEL.idle) all("[data-key]").forEach(x=>x.closest(".field").classList.toggle("idle",MODEL.idle(+x.dataset.i,x.dataset.key)));
   all("[data-rule]").forEach((x,i)=>{ const p=MODEL.passed(i); x.setAttribute("aria-checked",p); $("em",x).textContent=p?"Passed":"Failed"; $(".lamp",x).innerHTML=p?icon.tick:icon.cross; });
-  all(".risk").forEach((x,i)=>{ const off=Math.round((1-MODEL.risk(i))*100); $("em",x).textContent=($("[type=range]",x)?num(MODEL.risk(i),2)+", ":"")+(off?`takes ${off}% off`:"takes nothing off"); x.classList.toggle("cuts",off>0); });
+  all(".risk").forEach((x,i)=>{ const off=Math.round((1-MODEL.risk(i))*100); $("em",x).textContent=($("[type=range]",x)?num(MODEL.risk(i),2)+", ":"")+(off?`takes ${off}% off`:"takes nothing off"); x.classList.toggle("cuts",off>0); const note=$("[data-note]",x); if(note) note.textContent=MODEL.risks[i].note(MODEL.risk(i)); });
   el.sum.innerHTML=sum(r); ledger(r); if(MODEL.months) months();
   Scene.show({h:r.x,add:r.add,score:part,raw:Math.max(part,raw),dead:r.G===0});
   if(touched>=0&&touched<hills().length) Scene.pulse(touched);
@@ -1431,14 +1510,23 @@ const doing={
   close(){ MODEL.closeMonth(); rebuilt(); toast(`Month closed. The total is now ${MODEL.who.before}`); }
 };
 /* everything may have changed: a role can bring other inputs */
-let role=MODEL.who?.role;
+let role=MODEL.who?.role, part=MODEL.role?.id;
+const refill=()=>{ const open=all(".row.open").map(x=>+x.id.slice(1)); $("#p-factors").innerHTML=rows(); open.forEach(i=>{ $("#f"+i).classList.add("open"); $("#f"+i+" .head").setAttribute("aria-expanded",true); }); };
+/* another role: three other factors, other weights, another question */
+function recast(){
+  refill(); el.ask.textContent=el.ask.dataset.t=MODEL.ask; $("#role-text").innerHTML=MODEL.role.text; all(".tags button b").forEach((b,i)=>{ b.textContent=hills()[i].name; });
+  Scene.reshape(hills().map(f=>f.weight),hills().map((f,i)=>f.own?i:-1).filter(i=>i>=0));
+}
 function rebuilt(){
-  if(MODEL.who&&MODEL.who.role!==role){ role=MODEL.who.role; const open=all(".row.open").map(x=>+x.id.slice(1)); $("#p-factors").innerHTML=rows(); open.forEach(i=>{ $("#f"+i).classList.add("open"); $("#f"+i+" .head").setAttribute("aria-expanded",true); }); }
+  if(MODEL.role&&MODEL.role.id!==part){ part=MODEL.role.id; recast(); }
+  if(MODEL.who&&MODEL.who.role!==role){ role=MODEL.who.role; refill(); }
   before=null; fill(); paint(); Scene.sweep();
 }
 app.addEventListener("click",e=>{
   const x=e.target.closest("button"); if(!x) return; const d=x.dataset;
   if(x.classList.contains("head")) unfold(+x.closest(".row").id.slice(1));
+  else if(d.role){ MODEL.role.id=d.role; rebuilt(); toast(`Now scored ${MODEL.role.at}`); }
+  else if("all" in d){ const open=x.textContent==="Open all"; all(".row").forEach(q=>{ q.classList.toggle("open",open); $(".head",q).setAttribute("aria-expanded",open); }); x.textContent=open?"Close all":"Open all"; }
   else if(d.act) doing[d.act](); else if(d.pick) pick(+d.pick); else if(d.go){ show(d.go); if(innerWidth<=1020) bring($("#inputs")); }
   else if(d.rule){ MODEL.flip(+d.rule); paint(); if(!now.G) return; Scene.sweep(); }
   else if(d.risk){ MODEL.setRisk(+d.risk,+d.v); fill(); paint(); }
@@ -1459,7 +1547,7 @@ app.addEventListener("change",e=>{
   }
 });
 /* a field left empty shows again what the model holds */
-app.addEventListener("focusout",e=>{ const x=e.target; if(x.type==="number"&&x.dataset.key&&(x.value===""||x.closest(".row")&&MODEL.points)) x.value=MODEL.get(+x.dataset.i,x.dataset.key); });
+app.addEventListener("focusout",e=>{ const x=e.target; if(x.type==="number"&&x.dataset.key&&(x.value===""||MODEL.points||MODEL.idle)) x.value=MODEL.get(+x.dataset.i,x.dataset.key); });
 /* plus and minus: one step for a tap, more while you hold */
 let held=0; const let_go=()=>{ clearTimeout(held); held=0; };
 app.addEventListener("pointerdown",e=>{
@@ -1485,13 +1573,14 @@ const sight={score:true,panel:false}, bar=()=>el.mini.classList.toggle("on",!sig
 new IntersectionObserver(e=>{ sight.score=e[0].isIntersecting; bar(); },{rootMargin:"-70px 0px 0px"}).observe(el.score);
 new IntersectionObserver(e=>{ sight.panel=e[0].isIntersecting; bar(); },{rootMargin:"-70px 0px -30% 0px"}).observe($("#inputs"));
 /* slabs lower down swing up as they come into view */
-if(!Scene.still){ const io=new IntersectionObserver(list=>list.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -6% 0px"}); all("#how .foil:not(.tile), #ideas .foil, #how .sum").forEach((x,i)=>{ x.classList.add("wait"); x.style.setProperty("--d",(x.closest(".ideas")?i%4*70:0)+"ms"); io.observe(x); }); }
+if(!Scene.still){ const io=new IntersectionObserver(list=>list.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -6% 0px"}); all("#how .foil:not(.tile), #ideas .foil, #versions .foil, #how .sum").forEach((x,i)=>{ x.classList.add("wait"); x.style.setProperty("--d",(x.closest(".ideas")?i%4*70:0)+"ms"); io.observe(x); }); }
 
+if(MODEL.role) $("#role-text").innerHTML=MODEL.role.text;
 fill();
 Scene.shape(hills().map(f=>f.weight??1),MODEL.stops.map(s=>s/max),all(".tags button"));
 Scene.start({host:$("#scene"),crown:$("#crown"),onPick:pick});
 paint(-1,true);
-if(innerWidth>1020) unfold(0,true); choose(-1);
+if(innerWidth>1020) unfold(MODEL.role?12:0,true); choose(-1);
 }
 mount(MODEL);
 </script>
