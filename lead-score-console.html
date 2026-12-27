@@ -3,263 +3,394 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lead Score Model</title>
+<title>Lead score · Mantavya Maan</title>
+<meta name="description" content="Is this deal worth chasing? Ten factors, seven hard rules and five risk factors become one score out of 100, and you can change any of them.">
+<meta name="author" content="Mantavya Maan">
+<meta name="theme-color" content="#030305">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f3f4f6'/%3E%3Cstop offset='1' stop-color='%23d1d5db'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial, sans-serif' font-size='30' font-weight='700' fill='%23000000' text-anchor='middle'%3EMM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0b0e14;
-    --panel: #141925;
-    --panel-2: #1b2231;
-    --border: #283142;
-    --text: #e6ebf2;
-    --muted: #8b97a8;
-    --accent: #4f9cff;
-    --accent-2: #22d3a7;
-    --warn: #f5a623;
-    --bad: #ef5d6e;
-    --good: #34d399;
-    --cold: #5b6577;
-    --dev: #f5a623;
-    --qual: #4f9cff;
-    --strong: #22d3a7;
-    --exc: #a855f7;
-    --radius: 14px;
-    --shadow: 0 8px 30px rgba(0,0,0,.35);
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: radial-gradient(1200px 600px at 80% -10%, #182238 0%, var(--bg) 55%);
-    color: var(--text);
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-  }
-  header.app {
-    padding: 28px 32px 18px;
-    border-bottom: 1px solid var(--border);
-    background: linear-gradient(180deg, rgba(20,25,37,.9), rgba(20,25,37,.4));
-    backdrop-filter: blur(6px);
-    position: sticky; top: 0; z-index: 50;
-  }
-  .eyebrow {
-    font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
-    color: var(--accent-2); font-weight: 700; margin-bottom: 6px;
-  }
-  header.app h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.01em; }
-  header.app p { margin: 6px 0 0; color: var(--muted); max-width: 760px; font-size: 14px; }
-  .toolbar { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
-  .btn {
-    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-    padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
-    cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 7px;
-  }
-  .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
-  .btn.primary { background: linear-gradient(135deg, var(--accent), #3a7fe0); border-color: transparent; }
+/* The look of the portfolio, for tools: black glass, polished metal, white light. */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; min-width: 0; }
+:root {
+  color-scheme: dark;
+  --bg: #030305; --line: rgba(255, 255, 255, 0.12); --line-strong: rgba(255, 255, 255, 0.3);
+  --white: #fff; --text: #f2f3f7; --muted: #c3c5d0; --quiet: #9a9cab;
+  --display: 'Mona Sans', 'Inter', system-ui, sans-serif;
+  --chrome: linear-gradient(177deg, #fff 8%, #d6d9e2 30%, #868995 47%, #6a6d79 52%, #f4f5f9 57%, #bcbfca 78%, #fff 96%);
+  --steel: linear-gradient(180deg, #fff, #cfd2dc 55%, #f1f2f6);
+  --slab: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -30px 50px -40px rgba(255, 255, 255, 0.16), 0 1px 0 #3b3d47, 0 3px 0 #23242b, 0 6px 0 #16171c, 0 8px 0 #0c0d11, 0 44px 70px -30px rgba(0, 0, 0, 0.95);
+  --thin: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 1px 0 #34363f, 0 3px 0 #1a1b21, 0 5px 0 #0d0e12, 0 18px 30px -16px #000;
+  --hatch: repeating-linear-gradient(120deg, rgba(255, 255, 255, 0.5) 0 1.5px, transparent 1.5px 6px);
+  --land: url(https://mantavyamaan.github.io/assets/scene/land.webp);
+  --glide: cubic-bezier(0.2, 0.8, 0.2, 1); --nav: 68px;
+}
+@view-transition { navigation: auto; }
+html { background: var(--bg); scroll-padding-top: calc(var(--nav) + 20px); }
+body { font: 400 1rem/1.55 'Mona Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--text); overflow-x: clip; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+  cursor: url('data:image/svg+xml;utf8,<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 2L22 11.5L13.5 13.5L9 22L4 2Z" fill="%23ffffff" stroke="%23333333" stroke-width="2" stroke-linejoin="round"/></svg>') 4 2, auto; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; background: none; border: 0; }
+button, select, summary, [type="range"] { cursor: pointer; }
+a, button, input, select, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+em, i, s, u { font-style: normal; text-decoration: none; }
+svg { display: block; }
+nav svg, button svg, .pick svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+h1, h2, h3 { font-family: var(--display); font-stretch: 125%; line-height: 1.08; text-wrap: balance; }
+p { text-wrap: pretty; }
+::selection { background: rgba(255, 255, 255, 0.28); }
+:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; border-radius: 8px; }
+.wrap { width: min(1320px, 100% - 64px); margin-inline: auto; }
+.skip { position: absolute; left: 16px; top: -60px; z-index: 50; background: #fff; color: #000; padding: 10px 16px; border-radius: 8px; font-weight: 600; }
+.skip:focus { top: 12px; }
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
 
-  .layout { display: grid; grid-template-columns: 1fr 380px; gap: 22px; padding: 24px 32px 60px; align-items: start; }
-  @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+/* ─── MATERIALS ────────────────────────────────────────────── */
+.foil { position: relative; border-radius: 22px; background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025) 36%, rgba(255, 255, 255, 0.05)), rgba(7, 7, 11, 0.955); box-shadow: var(--slab); }
+.foil::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 3; background: radial-gradient(420px circle at var(--mx, 24%) var(--my, -40px), #fff 0, rgba(255, 255, 255, 0.7) 26%, rgba(255, 255, 255, 0.15) 85%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.foil::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(420px circle at var(--mx, 24%) var(--my, -40px), rgba(255, 255, 255, 0.09), transparent 70%); }
+/* words cut from metal: a dark side under a polished face */
+.metal { position: relative; display: block; color: transparent; }
+.metal::before, .metal::after { content: attr(data-t); content: attr(data-t) / ""; position: absolute; inset: -0.2em -0.12em; padding: 0.2em 0.12em; pointer-events: none; }
+.metal::before { color: #202127; text-shadow: 0 0.01em 0 #565965, 0 0.022em 0 #43454f, 0 0.034em 0 #33353d, 0 0.046em 0 #26272e, 0 0.058em 0 #1b1c21, 0 0.16em 0.2em rgba(0, 0, 0, 0.85); }
+.metal::after { background: linear-gradient(105deg, transparent 38%, #fff 50%, transparent 62%) var(--sheen, -400px) 0 / 260px 100% no-repeat, var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h1.metal { --chrome: linear-gradient(177deg, #fff 8%, #dde0e8 30%, #a0a3af 47%, #858894 52%, #f4f5f9 58%, #c2c5cf 78%, #fff 96%); }
+h3 .metal { --chrome: linear-gradient(178deg, #fff 20%, #d3d6df 48%, #b4b7c3 58%, #f3f4f8 72%); }
+span.metal, b.metal { display: inline-block; }
+.calm { position: relative; isolation: isolate; }
 
-  .col-right { position: sticky; top: 150px; display: flex; flex-direction: column; gap: 18px; }
-  @media (max-width: 1100px) { .col-right { position: static; } }
+/* ─── TOP BAR ──────────────────────────────────────────────── */
+.nav { position: fixed; inset: 0 0 auto; z-index: 20; background: rgba(3, 3, 5, 0.78); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(255, 255, 255, 0.09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.nav .wrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; height: var(--nav); }
+.brand { display: flex; align-items: center; gap: 10px; width: fit-content; font: 650 1.02rem var(--display); font-stretch: 114%; letter-spacing: -0.015em; }
+.brand span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; font-size: 0.78rem; background: linear-gradient(180deg, #fff, #c6c9d3 55%, #eef0f5); color: #000; box-shadow: inset 0 1px 0 #fff, 0 2px 0 #7a7d88, 0 4px 0 #3c3e47; }
+.brand b { font-weight: inherit; }
+.brand svg { margin: 0 -6px 0 -6px; transition: transform 0.25s var(--glide); }
+.brand:hover svg { transform: translateX(-3px); }
+.tools, .seg { position: relative; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 4px; padding: 5px 5px 8px; border-radius: 15px; background: #000; box-shadow: inset 0 3px 8px #000, inset 0 0 0 1px var(--line), 0 1px 0 rgba(255, 255, 255, 0.2); }
+.tools a, .seg button { display: grid; place-items: center; min-height: 38px; padding: 0 16px; border-radius: 11px; font-size: 0.95rem; font-weight: 600; color: var(--muted); white-space: nowrap; transition: color 0.2s; }
+.tools a:hover, .seg button:hover { color: #fff; }
+.tools [aria-current], .seg [aria-selected="true"], .seg [aria-checked="true"], .tools [aria-current]:hover, .seg [aria-selected="true"]:hover, .seg [aria-checked="true"]:hover { background: var(--steel); color: #000; box-shadow: inset 0 1px 0 #fff, 0 2px 0 #8b8e9a, 0 4px 0 #4b4d57, 0 0 34px -8px rgba(255, 255, 255, 0.6); }
+.repo { justify-self: end; font-weight: 500; font-size: 0.97rem; color: var(--muted); padding: 8px 0; transition: color 0.2s; }
+.repo:hover { color: #fff; }
 
-  .card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
-  }
-  .card-head {
-    padding: 14px 18px; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  }
-  .card-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
-  .card-head .sub { font-size: 11px; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; }
-  .card-body { padding: 18px; }
+/* ─── THE BENCH: RESULT ON THE LEFT, INPUTS ON THE RIGHT ───── */
+.bench { position: relative; }
+.scene { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; overflow: clip; pointer-events: none; }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+:is(.no-gl, .lite) .scene { background: var(--land) 30% 0 / cover no-repeat; }
+:is(.no-gl, .lite) .scene::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(3, 3, 5, 0.42), rgba(3, 3, 5, 0.72)); }
+.scene::after { content: ''; position: absolute; inset: auto 0 0; height: 90px; background: linear-gradient(transparent, var(--bg)); }
+.cols { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 44px; align-items: start; }
+.stage { position: sticky; top: var(--nav); height: calc(100vh - var(--nav)); height: calc(100svh - var(--nav)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; padding: clamp(14px, 3svh, 30px) 0 clamp(14px, 3svh, 28px); }
+.kind { color: var(--muted); font-weight: 500; font-size: 0.97rem; margin-bottom: 8px; }
+h1 { font-size: clamp(1.9rem, min(3.2vw, 5.6svh), 3rem); font-weight: 660; letter-spacing: -0.045em; }
+.verdict { color: var(--muted); font-size: clamp(1rem, 2.1svh, 1.12rem); max-width: 40em; margin-top: 12px; min-height: 3.1em; text-wrap: pretty; }
+.verdict b { color: #fff; font-weight: 640; }
+.crown { position: relative; min-height: 220px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.score { position: absolute; left: 50%; top: var(--y, 50%); width: calc(var(--r, 200px) * 0.98); display: grid; justify-items: center; transform: translate(-50%, -78%); pointer-events: none; text-align: center; }
+.score::before { content: ''; position: absolute; inset: -22% -14% -26%; background: radial-gradient(closest-side, rgba(3, 3, 5, 0.78), rgba(3, 3, 5, 0.5) 55%, transparent); }
+.score > * { position: relative; }
+.score .metal { font: 700 calc(var(--r, 200px) * 1.32 / max(var(--len, 4.4), 3.4))/1 var(--display); font-stretch: 112%; letter-spacing: -0.045em; white-space: nowrap; }
+.score .of { color: var(--muted); font-size: clamp(0.82rem, calc(var(--r) * 0.06), 1rem); font-weight: 500; margin-top: 0.35em; text-shadow: 0 0 10px #000, 0 0 4px #000; }
+.score .delta { position: absolute; bottom: calc(100% + 2px); padding: 2px 11px 3px; border-radius: 9px; background: #fff; color: #000; font-weight: 650; font-size: 0.95rem; opacity: 0; transform: translateY(8px); transition: opacity 0.25s, transform 0.35s var(--glide); }
+.score .delta.on { opacity: 1; transform: none; }
+.tags button { position: absolute; left: 0; top: 0; display: grid; padding: 3px 8px 4px; border-radius: 9px; white-space: nowrap; text-align: center; font-size: 0.9rem; line-height: 1.25; text-shadow: 0 1px 2px #000, 0 0 10px #000; transition: background 0.25s, color 0.25s; will-change: transform; }
+.tags b { font-weight: 600; color: #e8e9f0; transition: color 0.25s; }
+.tight .tags i { display: none; }
+.tags i { color: var(--muted); font-size: 0.86rem; transition: color 0.25s; }
+.tags .over b { color: #fff; }
+.tags .on { background: #fff; text-shadow: none; box-shadow: 0 0 26px -4px rgba(255, 255, 255, 0.8); z-index: 1; }
+.tags .on b, .tags .on i { color: #000; }
+.dead .tags button { opacity: 0.55; }
 
-  /* Gauge */
-  .gauge-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .gauge-score { font-size: 52px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
-  .gauge-band { font-size: 13px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; }
-  .gauge-meta { font-size: 12px; color: var(--muted); }
+/* the scale: how far the score got, and what risk took away */
+.legend { font-size: 0.89rem; line-height: 1.4; color: var(--muted); text-align: center; text-wrap: balance; text-shadow: 0 0 8px #000, 0 0 3px #000; }
+.meter { margin-top: 10px; }
+.lane { position: relative; height: 12px; border-radius: 8px; background: #000; box-shadow: inset 0 2px 6px #000, inset 0 0 0 1px var(--line-strong), 0 1px 0 rgba(255, 255, 255, 0.2); overflow: hidden; }
+.lane > * { position: absolute; top: 0; bottom: 0; }
+.lane .fill { left: 0; width: 100%; transform: scaleX(var(--s, 0)); transform-origin: 0 50%; background: linear-gradient(180deg, #fff, #b9bcc8 60%, #eceef4); transition: transform 0.5s var(--glide); }
+.lane .lost { left: 0; width: 100%; background: var(--hatch); clip-path: inset(0 calc(100% - var(--raw, 0) * 100%) 0 0); opacity: 0.7; transition: clip-path 0.5s var(--glide); }
+.lane s { width: 2px; background: #030305; box-shadow: 1px 0 0 rgba(255, 255, 255, 0.35); z-index: 2; }
+.lane .pin { width: 4px; left: calc(var(--s, 0) * 100% - 2px); background: #fff; box-shadow: 0 0 12px 3px rgba(255, 255, 255, 0.8); transition: left 0.5s var(--glide); z-index: 3; }
+.names { position: relative; height: 24px; margin-top: 7px; font-size: 0.86rem; line-height: 1.4; color: var(--quiet); }
+.names span { position: absolute; white-space: nowrap; display: flex; gap: 6px; }
+.names span:last-child { left: auto !important; right: 0; width: auto !important; }
+.names b { font-weight: 500; }
+.names i { opacity: 0.75; order: -1; }
+.names .on { color: #fff; } .names .on b { font-weight: 650; } .names .on i { opacity: 1; }
+.notes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; min-height: 42px; }
+.notes > button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px 1px 13px; border-radius: 12px; font-size: 0.95rem; font-weight: 500; border: 1px solid var(--line-strong); background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02)), rgba(6, 6, 9, 0.86); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 0 #1c1d23; transition: border-color 0.2s, transform 0.25s var(--glide); }
+.notes > button:hover { border-color: #fff; transform: translateY(-1px); }
+.swatch { width: 18px; height: 14px; border-radius: 4px; background: var(--hatch); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); flex: none; }
+.notes .bad { background: #fff; color: #000; font-weight: 650; }
+.chain { display: flex; align-items: center; gap: 12px; }
+.chain span { display: grid; color: var(--quiet); font-size: 0.86rem; line-height: 1.3; }
+.chain b { font: 660 1.3rem/1.2 var(--display); font-stretch: 112%; letter-spacing: -0.03em; color: #fff; }
+.chain i { color: var(--quiet); font-size: 1.2rem; padding-bottom: 14px; }
+.notes > p { margin-left: auto; font-weight: 600; padding: 7px 15px 8px; border-radius: 11px; border: 1px solid var(--line-strong); background: rgba(6, 6, 9, 0.86); font-size: 0.95rem; }
 
-  /* Gates */
-  .gate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .gate {
-    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
-    padding: 11px 12px; cursor: pointer; transition: .15s; user-select: none;
-  }
-  .gate:hover { border-color: var(--accent); }
-  .gate .g-top { display: flex; align-items: center; justify-content: space-between; }
-  .gate .g-name { font-weight: 700; font-size: 13px; }
-  .gate .g-desc { font-size: 11px; color: var(--muted); margin-top: 4px; }
-  .pill { font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 20px; letter-spacing: .08em; }
-  .pill.pass { background: rgba(52,211,153,.16); color: var(--good); }
-  .pill.fail { background: rgba(239,93,110,.18); color: var(--bad); }
+/* ─── THE PANEL ────────────────────────────────────────────── */
+.panel { padding: calc(var(--nav) + 26px) 0 90px; position: relative; }
+.bar { position: sticky; top: calc(var(--nav) + 12px); z-index: 8; padding: 14px 14px 10px; background-color: #0a0a0f; margin-bottom: 20px; }
+.bar .seg i { margin-left: 5px; opacity: 0.6; font-weight: 500; }
+.bar .seg button, .risk .seg button { padding: 0 6px; }
+.bar .seg button { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.acts { position: relative; z-index: 4; display: flex; justify-content: space-between; margin-top: 9px; }
+.acts button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 10px; border-radius: 10px; font-size: 0.92rem; font-weight: 500; color: var(--muted); transition: color 0.2s, background 0.2s; }
+.acts button:hover { color: #fff; background: rgba(255, 255, 255, 0.09); }
+.acts button:active { transform: translateY(1px); }
+.acts svg { width: 18px; height: 18px; stroke-width: 1.8; }
+.rows { display: grid; gap: 15px; }
+.row { border-radius: 18px; box-shadow: var(--thin); scroll-margin-top: calc(var(--nav) + 148px); transition: transform 0.35s var(--glide); }
+.row h3 { font: inherit; }
+.head { position: relative; z-index: 4; display: grid; grid-template-columns: minmax(0, 1fr) auto 22px; align-items: center; gap: 11px 12px; width: 100%; padding: 14px 16px 15px 20px; text-align: left; border-radius: inherit; }
+.head:focus-visible { outline-offset: -4px; border-radius: 18px; }
+.who b { display: block; font: 640 1.14rem/1.25 var(--display); font-stretch: 116%; letter-spacing: -0.02em; }
+.who small, .adds small { display: block; font-size: 0.9rem; line-height: 1.35; color: var(--muted); }
+.adds { text-align: right; }
+.adds b { display: block; font: 660 1.14rem/1.25 var(--display); font-stretch: 108%; }
+.adds small { color: var(--quiet); }
+.chev { transition: transform 0.35s var(--glide); color: var(--quiet); }
+[aria-expanded="true"] .chev { transform: rotate(180deg); color: #fff; }
+.rod { grid-column: 1 / -1; height: 7px; border-radius: 7px; background: #000; box-shadow: inset 0 1px 3px #000, inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 0 rgba(255, 255, 255, 0.12); overflow: hidden; }
+.rod i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(180deg, #fff, #a4a7b4 55%, #dfe1e9); opacity: var(--g, 0.8); transition: width 0.5s var(--glide), opacity 0.4s; }
+.minus .rod i { background: var(--hatch); }
+.row.on::before { background: linear-gradient(160deg, #fff, rgba(255, 255, 255, 0.6) 40%, rgba(255, 255, 255, 0.35)); }
+.row.on .rod i { box-shadow: 0 0 12px rgba(255, 255, 255, 0.7); }
+@media (hover: hover) { .row:hover { transform: translateY(-2px); } .row:hover .chev { color: #fff; } }
+.fold { display: grid; grid-template-rows: 0fr; visibility: hidden; position: relative; z-index: 4; transition: grid-template-rows 0.45s var(--glide), visibility 0s 0.45s; }
+.fold > div { overflow: hidden; }
+.open .fold { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.45s var(--glide), visibility 0s; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; padding: 8px 20px 22px; align-items: start; }
+.group { font-weight: 600; font-size: 0.95rem; padding: 6px 20px 6px; color: #fff; }
+.fields + .group { border-top: 1px solid var(--line); padding-top: 16px; }
 
-  /* Composition bars */
-  .comp-row { display: flex; align-items: center; gap: 12px; margin-bottom: 11px; }
-  .comp-label { width: 130px; font-size: 12px; font-weight: 600; flex-shrink: 0; }
-  .comp-track { flex: 1; height: 9px; background: var(--panel-2); border-radius: 8px; overflow: hidden; }
-  .comp-fill { height: 100%; border-radius: 8px; transition: width .4s ease; }
-  .comp-val { width: 64px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+/* one input */
+.field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 10px; align-items: baseline; align-content: start; font-size: 0.95rem; }
+.field label, .field .name { font-weight: 550; line-height: 1.3; }
+.field output { font-weight: 640; }
+.field .worth { color: var(--quiet); font-weight: 500; font-size: 0.87rem; }
+.field small { grid-column: 1 / -1; font-size: 0.87rem; line-height: 1.35; color: var(--quiet); }
+.field > input, .step, .switch { grid-column: 1 / -1; }
+.cap b { display: none; color: #fff; font-weight: 600; }
+.over .cap b { display: inline; }
+.over .step { background-image: var(--hatch); }
+[type="range"] { --p: 0.5; -webkit-appearance: none; appearance: none; width: 100%; height: 34px; margin-block: -4px; display: block; }
+[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: linear-gradient(90deg, #fff, #d5d8e1) 0 0 / calc(12px + (100% - 24px) * var(--p)) 100% no-repeat, #000; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.16), 0 1px 0 1px rgba(255, 255, 255, 0.1); }
+[type="range"]::-moz-range-track { height: 8px; border-radius: 8px; background: linear-gradient(90deg, #fff, #d5d8e1) 0 0 / calc(12px + (100% - 24px) * var(--p)) 100% no-repeat, #000; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
+[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; border: 0; background: radial-gradient(circle at 34% 26%, #fff, #c9ccd6 38%, #6d707c 74%, #b6b9c4); box-shadow: inset 0 1px 0 #fff, 0 5px 12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.6); transition: scale 0.2s; }
+[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 0; background: radial-gradient(circle at 34% 26%, #fff, #c9ccd6 38%, #6d707c 74%, #b6b9c4); box-shadow: 0 5px 12px rgba(0, 0, 0, 0.8); }
+[type="range"]:active::-webkit-slider-thumb { scale: 1.15; }
+[type="range"]:focus-visible { outline-offset: 0; border-radius: 12px; }
+.step { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; border-radius: 12px; background-color: #000; box-shadow: inset 0 2px 6px #000, inset 0 0 0 1px var(--line-strong), 0 1px 0 rgba(255, 255, 255, 0.14); }
+.step:focus-within { box-shadow: inset 0 0 0 1.5px #fff; }
+.step input { width: 100%; height: 42px; text-align: center; font-weight: 620; -moz-appearance: textfield; appearance: textfield; outline: none; }
+.step input::-webkit-outer-spin-button, .step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.step button { font-size: 1.3rem; line-height: 1; color: var(--muted); border-radius: 10px; margin: 3px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: background 0.2s, color 0.2s; }
+.step button:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.step button:active { background: #fff; color: #000; }
+.switch { display: inline-flex; align-items: center; gap: 12px; min-height: 42px; width: fit-content; font-weight: 600; }
+.switch i { position: relative; width: 58px; height: 32px; border-radius: 20px; background: #000; box-shadow: inset 0 2px 6px #000, inset 0 0 0 1px var(--line-strong), 0 1px 0 rgba(255, 255, 255, 0.14); transition: background 0.3s; }
+.switch i::before { content: ''; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 34% 26%, #b9bcc7, #6d707c 60%, #3b3d46); transition: transform 0.35s var(--glide), background 0.3s; }
+.switch[aria-checked="true"] i { background: #fff; }
+.switch[aria-checked="true"] i::before { transform: translateX(26px); background: radial-gradient(circle at 34% 26%, #4a4c56, #16171c 60%, #000); }
+.working { margin: 0 20px 20px; border-top: 1px solid var(--line); font-size: 0.93rem; }
+.working summary { list-style: none; padding: 13px 0 0; font-weight: 600; color: var(--muted); width: fit-content; }
+.working summary::-webkit-details-marker { display: none; }
+.working summary::after { content: ''; display: inline-block; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-3px, -1px); margin-left: 11px; transition: transform 0.3s; }
+.working[open] summary::after { transform: rotate(225deg) translate(-3px, -3px); }
+.working summary:hover { color: #fff; }
+.working dl { padding-top: 8px; }
+.working dl div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.working dt { color: var(--muted); }
+.working dd { font-weight: 600; }
+.working .end :is(dt, dd) { color: #fff; font-weight: 650; }
+code { font: 0.86em ui-monospace, 'SF Mono', Menlo, monospace; color: var(--quiet); margin-left: 5px; }
 
-  /* Radar */
-  .radar-wrap { display: flex; justify-content: center; }
+/* hard rules: raised and lit while they pass, pressed in when they fail */
+.panel .lead { color: var(--muted); margin: 2px 4px 18px; }
+.rules { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.rule { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 3px 12px; align-content: start; text-align: left; padding: 15px 16px 16px; border-radius: 17px; background: linear-gradient(155deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.04) 45%), #0b0b10; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), var(--thin); transition: transform 0.25s var(--glide), box-shadow 0.25s; }
+.rule:hover { transform: translateY(-2px); }
+.rule .lamp { grid-row: span 2; display: grid; place-items: center; width: 30px; height: 30px; margin-top: 3px; border-radius: 50%; background: var(--steel); color: #000; box-shadow: 0 0 18px -2px rgba(255, 255, 255, 0.7); }
+.rule .lamp svg { width: 18px; height: 18px; stroke-width: 2.8; }
+.rule b { font: 640 1.02rem/1.25 var(--display); font-stretch: 112%; letter-spacing: -0.02em; }
+.rule em { font-size: 0.9rem; font-weight: 600; line-height: 1.3; color: var(--muted); }
+.rule small { grid-column: 1 / -1; font-size: 0.89rem; line-height: 1.4; color: var(--muted); margin-top: 7px; }
+.rule[aria-checked="false"] { transform: translateY(4px); background: var(--hatch), #000; background-blend-mode: soft-light; box-shadow: inset 0 0 0 2px #fff, inset 0 6px 16px #000; }
+.rule[aria-checked="false"] .lamp { background: #000; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+.rule[aria-checked="false"] em { color: #fff; }
 
-  /* Parameter accordions */
-  .param {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: var(--radius); margin-bottom: 14px; overflow: hidden;
-  }
-  .param-head {
-    padding: 14px 18px; cursor: pointer; display: flex; align-items: center;
-    justify-content: space-between; gap: 14px; transition: .15s;
-  }
-  .param-head:hover { background: var(--panel-2); }
-  .param-title { font-size: 14px; font-weight: 700; }
-  .param-title small { display: block; font-weight: 500; color: var(--muted); font-size: 11px; margin-top: 2px; }
-  .param-meta { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
-  .weight-tag { font-size: 10px; color: var(--muted); letter-spacing: .12em; }
-  .score-tag {
-    font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums;
-    padding: 3px 10px; border-radius: 8px; background: var(--panel-2); min-width: 58px; text-align: center;
-  }
-  .chev { transition: transform .2s; color: var(--muted); }
-  .param.open .chev { transform: rotate(90deg); }
-  .param-body { display: none; padding: 4px 18px 18px; border-top: 1px solid var(--border); }
-  .param.open .param-body { display: block; }
+.risks { padding: 8px 22px 12px; }
+.risk { position: relative; z-index: 4; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 14px; align-items: baseline; padding: 16px 0 14px; border-bottom: 1px solid var(--line); }
+.risk:last-child { border: 0; }
+.risk b { font: 640 1.04rem/1.3 var(--display); font-stretch: 112%; letter-spacing: -0.02em; }
+.risk em { font-size: 0.92rem; color: var(--quiet); }
+.risk.cuts em { color: #fff; font-weight: 640; }
+.risk small { grid-column: 1 / -1; font-size: 0.9rem; color: var(--muted); }
+.risk > input, .risk > .seg { grid-column: 1 / -1; margin-top: 8px; }
 
-  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin-top: 14px; }
-  @media (max-width: 600px) { .field-grid { grid-template-columns: 1fr; } }
-  .field { display: flex; flex-direction: column; gap: 5px; }
-  .field.full { grid-column: 1 / -1; }
-  .field label { font-size: 12px; font-weight: 600; display: flex; justify-content: space-between; align-items: baseline; }
-  .field label .lv { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 700; }
-  .field .hint { font-size: 10.5px; color: var(--muted); line-height: 1.4; }
-  input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; background: var(--panel-2); border-radius: 6px; outline: none; }
-  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); cursor: pointer; border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--accent); }
-  input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); cursor: pointer; border: 2px solid var(--bg); }
-  input[type="number"], select {
-    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-    padding: 7px 10px; border-radius: 8px; font-size: 13px; font-family: inherit; width: 100%;
-  }
-  input[type="number"]:focus, select:focus { outline: none; border-color: var(--accent); }
-  .toggle-row { display: flex; align-items: center; gap: 9px; }
-  .switch { position: relative; width: 38px; height: 21px; flex-shrink: 0; }
-  .switch input { opacity: 0; width: 0; height: 0; }
-  .slider-tg { position: absolute; inset: 0; background: var(--panel-2); border: 1px solid var(--border); border-radius: 20px; cursor: pointer; transition: .2s; }
-  .slider-tg::before { content: ""; position: absolute; height: 15px; width: 15px; left: 2px; top: 2px; background: var(--muted); border-radius: 50%; transition: .2s; }
-  .switch input:checked + .slider-tg { background: rgba(79,156,255,.25); border-color: var(--accent); }
-  .switch input:checked + .slider-tg::before { transform: translateX(17px); background: var(--accent); }
+/* growth: who it is about, and the months */
+.person { display: grid; grid-template-columns: 1.1fr 1fr 0.8fr; gap: 14px; padding: 16px 20px 20px; margin-bottom: 20px; }
+.person > div { position: relative; z-index: 4; display: grid; gap: 6px; align-content: end; }
+.person label { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+.person input, .person select { width: 100%; height: 44px; padding: 0 14px; border-radius: 12px; font-weight: 600; background: #000; box-shadow: inset 0 2px 6px #000, inset 0 0 0 1px var(--line-strong), 0 1px 0 rgba(255, 255, 255, 0.14); outline: none; -webkit-appearance: none; appearance: none; -moz-appearance: textfield; }
+.person input::-webkit-outer-spin-button, .person input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.person :is(input, select):focus { box-shadow: inset 0 0 0 1.5px #fff; }
+.person option { background: #101116; }
+.pick { position: relative; } .pick svg { position: absolute; right: 11px; top: 12px; pointer-events: none; }
+.months, .past { padding: 24px 24px 26px; }
+.months > *, .past > * { position: relative; z-index: 4; }
+.months h3, .past h3 { font-size: 1.45rem; font-weight: 650; letter-spacing: -0.035em; }
+.months p { color: var(--muted); margin: 8px 0 18px; }
+.past { margin-top: 20px; }
+.empty { color: var(--muted); }
+.stairs { display: flex; align-items: flex-end; gap: 9px; height: 180px; margin: 18px 0 20px; }
+.stairs div { flex: 1 1 0; max-width: 72px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; font-size: 0.86rem; }
+.stairs i { display: flex; flex-direction: column; margin-top: 5px; min-height: 3px; border-radius: 7px 7px 2px 2px; overflow: hidden; background: linear-gradient(90deg, #22232a, #5b5e6a 30%, #2c2e36 70%, #17181d); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+.stairs u { display: block; background: linear-gradient(90deg, #aeb1bd, #fff 30%, #c6c9d4 70%, #8a8d99); }
+.btn { display: inline-flex; align-items: center; min-height: 50px; padding: 0 26px; border-radius: 15px; font-weight: 600; transition: transform 0.25s var(--glide), box-shadow 0.25s; }
+.btn.solid { background: linear-gradient(180deg, #fff, #d4d7e0 52%, #f3f4f8); color: #000; box-shadow: inset 0 1px 0 #fff, 0 1px 0 #a9acb8, 0 3px 0 #7c7f8b, 0 5px 0 #50525c, 0 16px 34px -12px rgba(255, 255, 255, 0.45); }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(4px); transition-duration: 0.05s; box-shadow: inset 0 1px 0 #fff, 0 1px 0 #50525c; }
 
-  .math-toggle { font-size: 11px; color: var(--accent); cursor: pointer; margin-top: 14px; user-select: none; font-weight: 600; }
-  .math-box { display: none; margin-top: 10px; background: #0a0d13; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11.5px; color: #b8c4d6; }
-  .math-box.show { display: block; }
-  .math-box .ml { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px dashed rgba(255,255,255,.05); }
-  .math-box .ml span:last-child { color: var(--accent-2); font-weight: 600; }
+/* ─── HOW IT IS BUILT ──────────────────────────────────────── */
+.below { position: relative; background: var(--bg); }
+/* the land goes on behind the slabs, and stays put while they pass */
+.ground { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; background: var(--land) 62% 30% / cover no-repeat; opacity: 0.55; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 34%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 34%, #000 72%, transparent); }
+section[id="how"], section[id="ideas"] { position: relative; padding-block: clamp(70px, 8vw, 118px); }
+section[id="how"]::before, section[id="ideas"]::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28) 20% 80%, transparent); }
+#ideas { padding-top: 0 !important; } #ideas::before { content: none !important; }
+h2 { font-size: clamp(2.3rem, 5vw, 4.3rem); font-weight: 660; letter-spacing: -0.05em; }
+.sub { color: var(--muted); font-size: 1.12rem; max-width: 46em; margin-top: 20px; }
+.sum { display: flex; align-items: stretch; gap: 14px; margin-top: 46px; }
+.sum > i { align-self: center; font: 500 1.8rem var(--display); color: var(--quiet); }
+.tile { flex: 1 1 0; padding: 22px 20px 22px; border-radius: 20px; display: grid; align-content: space-between; gap: 10px; }
+.tile.end { flex-grow: 1.25; background: linear-gradient(155deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0.12)), #0a0a0f; }
+.tile b { font: 680 clamp(1.7rem, 2.9vw, 2.7rem)/1.1 var(--display); font-stretch: 116%; letter-spacing: -0.045em; white-space: nowrap; width: fit-content; }
+.tile span { color: var(--muted); font-size: 0.97rem; line-height: 1.35; }
+.proof { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 40px; align-items: center; margin-top: 30px; padding: 30px 36px; }
+.proof math { font-family: 'STIX Two Math', 'Cambria Math', 'Latin Modern Math', math; font-size: 1.7rem; }
+.proof p { color: var(--muted); border-left: 1px solid var(--line-strong); padding-left: 36px; max-width: 56em; }
+.proof p b { color: #fff; font-weight: 600; }
+.ledger { margin-top: 30px; padding: 28px 32px 22px; }
+.ledger h3 { font-size: 1.6rem; font-weight: 650; letter-spacing: -0.035em; margin-bottom: 14px; }
+.scroll { overflow-x: auto; position: relative; z-index: 4; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+th:first-child, td:first-child { text-align: left; padding-left: 0; } th:last-child, td:last-child { padding-right: 0; }
+thead th { font-weight: 500; font-size: 0.93rem; color: var(--quiet); }
+tbody th { font-weight: 600; } tbody th .rod { display: none; } td { color: var(--muted); } td:last-child { color: #fff; font-weight: 600; }
+td small { display: block; color: var(--quiet); font-weight: 400; font-size: 0.84rem; }
+tr:last-child > * { border: 0; } .foot > * { border-top: 1px solid var(--line-strong); font-weight: 650; color: #fff; } .foot + .foot > * { border-top: 0; }
+.ideas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 46px; }
+.ideas article { padding: 24px 24px 28px; }
+.ideas svg { width: 100%; height: auto; overflow: visible; margin-bottom: 18px; }
+.ideas h3 { font-size: 1.24rem; line-height: 1.2; font-weight: 650; letter-spacing: -0.03em; min-height: 2.4em; }
+.ideas p { color: var(--muted); font-size: 0.97rem; margin-top: 10px; }
+.ideas svg * { vector-effect: non-scaling-stroke; }
+.faint { fill: none; stroke: rgba(255, 255, 255, 0.24); } .soft, .soft * { fill: rgba(255, 255, 255, 0.05); stroke: rgba(255, 255, 255, 0.5); stroke-width: 1.4; } .hard { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+path.fill { fill: #fff; } .dash { fill: none; stroke: rgba(255, 255, 255, 0.6); stroke-dasharray: 3 5; } .dots * { fill: #fff; } circle.ring, rect.ring { fill: rgba(255, 255, 255, 0.04); stroke: rgba(255, 255, 255, 0.6); stroke-width: 1.4; } .bars rect { fill: #d5d8e1; }
+.ideas text { font: 500 11.5px 'Mona Sans', sans-serif; fill: var(--quiet); text-anchor: middle; }
+.tile, .ideas article { transition: transform 0.5s var(--glide); } .lean { transition: transform 0.12s !important; } .ideas article.lean svg { transform: translateZ(26px); } .ideas article { transform-style: preserve-3d; }
+.wait { opacity: 0; transform: perspective(1500px) translate3d(0, 60px, -90px) rotateX(22deg); }
+.in { opacity: 1; transform: none; transition: opacity 0.5s var(--d, 0ms), transform 0.95s var(--glide) var(--d, 0ms); }
 
-  .modifier-card .mod-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-  .modifier-card .mod-row label { width: 150px; font-size: 12px; font-weight: 600; flex-shrink: 0; }
-  .modifier-card .mod-row .mv { width: 50px; text-align: right; color: var(--accent); font-weight: 700; font-size: 12px; }
+footer { border-top: 1px solid var(--line); padding-block: 44px 48px; color: var(--quiet); background: var(--bg); position: relative; }
+footer .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: 30px 50px; align-items: start; }
+footer .brand { color: #fff; } footer p { margin-top: 14px; font-size: 0.96rem; max-width: 22em; }
+footer nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+footer nav a { display: grid; gap: 4px; align-content: start; padding: 16px 18px 18px; border-radius: 16px; background: linear-gradient(155deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02) 60%), #08080c; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), var(--thin); transition: transform 0.25s var(--glide); }
+footer nav a:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), var(--thin); }
+footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spacing: -0.02em; color: #fff; } footer nav span { font-size: 0.93rem; line-height: 1.35; color: var(--muted); }
+.toast { position: fixed; left: 50%; bottom: 26px; z-index: 40; padding: 12px 22px 13px; border-radius: 14px; background: var(--steel); color: #000; font-weight: 620; box-shadow: 0 2px 0 #8b8e9a, 0 4px 0 #4b4d57, 0 20px 50px #000; opacity: 0; transform: translate(-50%, 26px); transition: opacity 0.25s, transform 0.4s var(--glide); pointer-events: none; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.mini { display: none; }
 
-  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-top: 10px; justify-content: center; }
-  .legend span { display: inline-flex; align-items: center; gap: 5px; }
-  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-
-  footer.app { padding: 24px 32px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); text-align: center; }
-  .formula-strip { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; font-family: ui-monospace, monospace; font-size: 12px; color: #b8c4d6; margin-bottom: 14px; }
-  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--accent); padding: 10px 18px; border-radius: 10px; font-size: 13px; opacity: 0; pointer-events: none; transition: .25s; z-index: 100; }
-  .toast.show { opacity: 1; bottom: 34px; }
-
-  /* Mobile Enhancements */
-  @media (max-width: 768px) {
-    header.app { padding: 18px 20px; }
-    .layout { padding: 16px 20px; gap: 16px; }
-    .gate-grid { grid-template-columns: 1fr; }
-    .param-head { flex-direction: column; align-items: flex-start; gap: 12px; }
-    .param-meta { width: 100%; justify-content: space-between; gap: 10px; }
-    .card-head { flex-wrap: wrap; }
-    .modifier-card .mod-row { flex-wrap: wrap; }
-    .modifier-card .mod-row label { width: 100%; margin-bottom: 6px; }
-    .modifier-card .mod-row input { flex: 1; min-width: 150px; }
-    canvas { max-width: 100%; height: auto; }
-    .toolbar { justify-content: flex-start; }
-    .btn { flex: 1 1 calc(50% - 10px); justify-content: center; }
-  }
+/* ─── ROOM ─────────────────────────────────────────────────── */
+@media (min-width: 1021px) {
+  @media (max-height: 760px) { .notes { margin-top: 6px; } .meter { margin-top: 4px; } .kind { display: none; } .verdict { margin-top: 8px; min-height: 2.9em; } }
+  @media (max-height: 590px) { .scene { position: absolute; top: 0; left: 0; right: 0; height: 660px; margin: 0; } .stage { position: relative; top: 0; margin-top: var(--nav); height: calc(660px - var(--nav)); } }
+}
+@media (min-width: 1021px) { #ledger th div { display: grid; grid-template-columns: 7.6em minmax(0, 1fr); align-items: center; gap: 18px; padding-right: 40px; } #ledger th .rod { display: block; grid-column: auto; } #how .ledger thead th:first-child { width: 48%; } }
+@media (min-width: 1021px) and (max-width: 1240px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 28px; } .acts button { padding: 0 6px; gap: 5px; font-size: 0.88rem; } .fields { gap: 18px; } .tags button { font-size: 0.84rem; } .tags i { display: none; } .names { font-size: 0.8rem; } .ideas { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1020px) {
+  :root { --nav: 62px; }
+  .wrap { width: min(720px, 100% - 40px); }
+  .nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: #050508; }
+  .nav .wrap { grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
+  .repo, .nav .brand b { display: none; }
+  .tools { justify-self: end; width: min(100%, 420px); grid-template-columns: repeat(4, auto); gap: 2px; } .tools a { padding: 0 6px; font-size: 0.93rem; min-height: 40px; }
+  .cols { display: block; }
+  .stage { position: relative; top: 0; height: auto; display: block; padding: calc(var(--nav) + 24px) 0 0; }
+  .scene { position: absolute; top: 0; left: 0; right: 0; height: var(--deep, 640px); margin: 0; }
+  .scene::after { content: none; } :is(.no-gl, .lite) .scene::before { background: linear-gradient(rgba(3, 3, 5, 0.42), rgba(3, 3, 5, 0.7) 60%, var(--bg)); }
+  h1 { font-size: clamp(1.95rem, 8.4vw, 2.9rem); }
+  .crown { height: min(400px, 86vw); margin: 6px -10px 0; }
+  .tags button:not(.on) { visibility: hidden; } .tags button { font-size: 0.93rem; }
+  .names b { display: none; }
+  .panel { padding: 34px 0 60px; }
+  .bar { position: relative; top: 0; }
+  .row { scroll-margin-top: calc(var(--nav) + 76px); }
+  .foil { background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.02) 36%, rgba(255, 255, 255, 0.05)), rgba(9, 9, 14, 0.94); }
+  .foil::before { background: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.3) 24%, rgba(255, 255, 255, 0.12) 60%, rgba(255, 255, 255, 0.34)); }
+  .mini { position: fixed; z-index: 19; top: var(--nav); left: 0; right: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 2px 12px; padding: 8px 20px 0; background: #050508; box-shadow: 0 14px 24px -12px #000; transform: translateY(-110%); visibility: hidden; transition: transform 0.35s var(--glide), visibility 0s 0.35s; }
+  .mini.on { transform: none; visibility: visible; transition: transform 0.35s var(--glide), visibility 0s; }
+  .mini b { font: 690 1.6rem/1.3 var(--display); font-stretch: 112%; letter-spacing: -0.04em; } .mini span { font-weight: 600; color: var(--muted); text-align: right; }
+  .mini i { grid-column: 1 / -1; height: 5px; margin-inline: -20px; background: #1b1c22; } .mini u { display: block; height: 100%; background: linear-gradient(90deg, #b9bcc8, #fff); transform: scaleX(var(--s, 0)); transform-origin: 0 50%; transition: transform 0.4s var(--glide); }
+  [type="range"] { height: 46px; margin-block: -9px; touch-action: pan-y; }
+  [type="range"]::-webkit-slider-thumb { width: 32px; height: 32px; margin-top: -12px; } [type="range"]::-moz-range-thumb { width: 32px; height: 32px; }
+  [type="range"]::-webkit-slider-runnable-track, [type="range"]::-moz-range-track { background-size: calc(16px + (100% - 32px) * var(--p)) 100%, auto; }
+  .step { grid-template-columns: 50px minmax(0, 1fr) 50px; } .step input { height: 48px; }
+  .sum { display: grid; gap: 0; } .sum > i { justify-self: center; line-height: 1; padding: 8px 0 10px; }
+  .tile { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; padding: 16px 22px; } .tile span { text-align: right; } .tile b { font-size: 1.9rem; }
+  .proof { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 26px 24px; } .proof p { border: 0; padding: 0; } .proof math { font-size: 1.42rem; }
+  .ideas { grid-template-columns: 1fr 1fr; gap: 20px; }
+  footer .wrap { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  .fields { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .rules { grid-template-columns: minmax(0, 1fr); }
+  .rule { grid-template-columns: 30px minmax(0, 1fr) auto; } .rule .lamp { grid-row: 1; margin: 0; } .rule b { align-self: center; } .rule em { align-self: center; }
+  .tools a { font-size: 0.88rem; } .legend { margin: 6px 0 14px; }
+  .acts { justify-content: space-around; } .acts button { flex-direction: column; gap: 3px; padding: 7px 4px 5px; font-size: 0.8rem; min-width: 60px; } .acts svg { width: 22px; height: 22px; }
+  .bar { padding-inline: 12px; margin-inline: -8px; } .row, .risks, .person, .months, .past { margin-inline: -8px; }
+  .bar .seg button { font-size: 0.92rem; } .bar .seg i { display: none; }
+  .person { grid-template-columns: 1fr 1fr; } .person > div:first-child { grid-column: 1 / -1; }
+  .person input, .person select, .step input { font-size: 1rem; }
+  .notes > button { flex: 1 1 0; min-height: 54px; padding: 4px 13px 5px !important; font-size: 0.9rem; line-height: 1.25; text-align: left; } .notes > p { margin: 0; width: 100%; text-align: center; } .chain { width: 100%; justify-content: space-between; }
+  .ledger { padding: 24px 18px 14px; margin-inline: -8px; } th, td { padding: 10px 6px; font-size: 0.9rem; } thead th { font-size: 0.82rem; line-height: 1.25; vertical-align: bottom; }
+  .ideas, footer nav { grid-template-columns: minmax(0, 1fr); } .ideas h3 { min-height: 0; }
+  .proof, .tile, .ideas article { margin-inline: -8px; }
+}
+@media (max-width: 1020px) { summary { min-height: 44px; } .seg button { min-height: 42px; } }
+@media (max-width: 359px) { .brand svg { display: none; } .nav .wrap { gap: 8px; } .wrap { width: calc(100% - 28px); } .tools a { font-size: 0.75rem; padding: 0 2px; } .risk b { white-space: normal; overflow-wrap: anywhere; } .crown { margin-inline: -6px; } .acts button { min-width: 0; padding-inline: 2px; font-size: 0.75rem; } }
+@media (hover: none), (pointer: coarse) { body { cursor: auto; } .row:hover, .rule:hover, .btn:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (forced-colors: active) { .metal { color: CanvasText; } .metal::before, .metal::after { content: none; } }
+@media print {
+  :root { color-scheme: light; }
+  .nav, .scene, .tags, .bar, .toast, .mini, .chev, .acts, footer nav, .foil::before, .foil::after, .metal::before, .metal::after { display: none !important; }
+  *, *::before, *::after { color: #000 !important; background: none !important; box-shadow: none !important; text-shadow: none !important; }
+  .stage, .bench, .cols { display: block; position: static; height: auto; } .crown { height: 120px; min-height: 0; } .score { position: static; transform: none; width: auto; } .foil { border: 1px solid #ccc; break-inside: avoid; } .wait { opacity: 1; transform: none; }
+}
 </style>
 </head>
 <body>
-
-<header class="app">
-  <div class="eyebrow">Deal Qualification Instrument</div>
-  <h1>Lead Score Model</h1>
-  <p>Adjust any input and the score recalculates instantly — a faithful port of the 10-parameter scoring notebook, including Bayesian credible intervals, exponential decay penalties, the Huber Robust Composite, and Choquet-integral aggregation with pairwise interactions.</p>
-  <div class="toolbar">
-    <button class="btn primary" onclick="randomize()">🎲 Randomize</button>
-    <button class="btn" onclick="resetSample()">↺ Reset to sample</button>
-    <button class="btn" onclick="copySummary()">📋 Copy summary</button>
-    <button class="btn" onclick="exportScenario()">⬇ Export scenario</button>
-    <button class="btn" onclick="document.getElementById('importer').click()">⬆ Import scenario</button>
-    <input type="file" id="importer" accept="application/json" style="display:none" onchange="importScenario(event)">
-  </div>
-</header>
-
-<div class="layout">
-  <!-- LEFT: inputs -->
-  <div class="col-left">
-    <div class="formula-strip">
-      S = 100 · G · M · ( C<sub>μ</sub> / μ(N) ) &nbsp;—&nbsp; Choquet integral over a 2-additive fuzzy measure, gate-aware, friction-scaled.
-    </div>
-
-    <!-- GATES -->
-    <div class="card" style="margin-bottom:14px;">
-      <div class="card-head"><h2>Hard Knockout Gates</h2><span class="sub">Any fail → score = 0</span></div>
-      <div class="card-body">
-        <div class="gate-grid" id="gateGrid"></div>
-      </div>
-    </div>
-
-    <!-- MODIFIERS -->
-    <div class="card modifier-card" style="margin-bottom:14px;">
-      <div class="card-head"><h2>Deal-Level Modifiers</h2><span class="sub">Multiplicative friction · M = ∏Mᵢ</span></div>
-      <div class="card-body" id="modBody"></div>
-    </div>
-
-    <!-- PARAMETERS -->
-    <div id="paramContainer"></div>
-  </div>
-
-  <!-- RIGHT: results -->
-  <div class="col-right">
-    <div class="card">
-      <div class="card-head"><h2>Score</h2><span class="sub" id="bandSub">—</span></div>
-      <div class="card-body gauge-wrap">
-        <canvas id="gauge" width="320" height="190"></canvas>
-        <div class="gauge-score" id="gaugeScore">0.00</div>
-        <div class="gauge-band" id="gaugeBand">COLD</div>
-        <div class="gauge-meta">Gates: <b id="gateState">PASS</b> · Modifier M = <b id="modState">1.00</b></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><h2>Score Composition</h2><span class="sub">Choquet contribution</span></div>
-      <div class="card-body" id="compBody"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><h2>Shape of the Deal</h2><span class="sub">Parameter radar</span></div>
-      <div class="card-body radar-wrap">
-        <canvas id="radar" width="340" height="300"></canvas>
-      </div>
-    </div>
-  </div>
-</div>
-
-<footer class="app">
-  All calculations run securely and entirely within your browser.
-</footer>
-
-<div class="toast" id="toast"></div>
-
+<noscript><p style="padding:40px">This tool needs JavaScript. The code is on GitHub.</p></noscript>
 <script>
+/* ============================================================
+   THE MODEL
+   The math, then the words the screen uses for it.
+   ============================================================ */
+const MODEL = (() => {
 /* ============================================================
    HELPER FUNCTIONS — ported from the notebook
    ============================================================ */
@@ -477,446 +608,892 @@ function choquetIntegral(scores){
   return integral;
 }
 
-/* ============================================================
-   MASTER RECOMPUTE
-   ============================================================ */
 const PARAM_NAMES=["Money","Fit","Power","Momentum","Engagement","Company","Source","Competitive","Relationship","Strategic"];
 const COMP_KEYS=["P1","P2","P3","P4","P5","P6","P7","P8","P9","P10"];
-function recompute(){
-  const r=[computeP1(D.p1),computeP2(D.p2),computeP3(D.p3),computeP4(D.p4),computeP5(D.p5),
-           computeP6(D.p6),computeP7(D.p7),computeP8(D.p8),computeP9(D.p9),computeP10(D.p10)];
-  const X=r.map(o=>o.X);
-
-  // gates
-  const g=D.gates.map(x=>x==="t"?0:1).reduce((a,b)=>a*b,1);
-  // modifiers
-  const m=D.modifiers.reduce((a,b)=>a*b,1);
-
-  // pre-process: sigmoid on indices 3,5,8; clamp
-  const sig=new Set([3,5,8]);
-  const Xf=X.map((x,i)=> sig.has(i)?sigmoid_transform(x,0.50,8.0):x).map(x=>Math.max(0,Math.min(1,x)));
-
-  const Cmu=choquetIntegral(Xf);
-  const muN=mu(new Set([...Array(10).keys()]));
-  const S=100*g*m*(Cmu/muN);
-
-  // per-param Choquet contribution (marginal share of integral)
-  const contrib=Xf.map((_,i)=>{
-    const without = Xf.map((v,j)=> j===i?0:v);
-    const cmuW=choquetIntegral(without);
-    return Math.max(0,(Cmu-cmuW));
-  });
-  const cSum=contrib.reduce((a,b)=>a+b,0)||1;
-  const contribScaled=contrib.map(c=> (c/cSum)*S);
-
-  render({X,Xf,r,g,m,S,contribScaled});
-}
-
-/* ============================================================
-   RENDERING
-   ============================================================ */
 const BANDS=[
-  {min:0,  label:"COLD",        color:"#5b6577"},
-  {min:30, label:"DEVELOPING",  color:"#f5a623"},
-  {min:55, label:"QUALIFIED",   color:"#4f9cff"},
-  {min:75, label:"STRONG",      color:"#22d3a7"},
-  {min:90, label:"EXCEPTIONAL", color:"#a855f7"},
+  {min:0,  label:"COLD"},
+  {min:30, label:"DEVELOPING"},
+  {min:55, label:"QUALIFIED"},
+  {min:75, label:"STRONG"},
+  {min:90, label:"EXCEPTIONAL"},
 ];
 function bandFor(s){ let b=BANDS[0]; for(const x of BANDS) if(s>=x.min) b=x; return b; }
 
-function render({X,Xf,r,g,m,S,contribScaled}){
-  // gauge
-  drawGauge(S);
-  const band=bandFor(S);
-  document.getElementById("gaugeScore").textContent=S.toFixed(2);
-  const gb=document.getElementById("gaugeBand");
-  gb.textContent=band.label; gb.style.background=band.color+"33"; gb.style.color=band.color;
-  document.getElementById("bandSub").textContent=band.label;
-  document.getElementById("gateState").textContent=g===1?"PASS":"FAIL";
-  document.getElementById("gateState").style.color=g===1?"var(--good)":"var(--bad)";
-  document.getElementById("modState").textContent=m.toFixed(2);
-
-  // composition bars
-  const maxC=Math.max(...contribScaled,0.001);
-  document.getElementById("compBody").innerHTML=contribScaled.map((c,i)=>{
-    const pct=(c/maxC)*100;
-    const col=BANDS[Math.min(4,Math.floor(Xf[i]*5))].color;
-    return `<div class="comp-row">
-      <div class="comp-label">${COMP_KEYS[i]} ${PARAM_NAMES[i]}</div>
-      <div class="comp-track"><div class="comp-fill" style="width:${pct}%;background:${col}"></div></div>
-      <div class="comp-val">+${c.toFixed(2)}</div>
-    </div>`;
-  }).join("");
-
-  // radar
-  drawRadar(X);
-
-  // per-param score tags + math
-  r.forEach((o,i)=>{
-    const tag=document.getElementById(`score-${i}`);
-    if(tag){ tag.textContent=o.X.toFixed(3); tag.style.color=BANDS[Math.min(4,Math.floor(Math.min(o.X,1)*5))].color; }
-    const mb=document.getElementById(`math-${i}`);
-    if(mb){
-      mb.innerHTML=Object.entries(o.math).map(([k,v])=>
-        `<div class="ml"><span>${k}</span><span>${(typeof v==="number"?v.toFixed(5):v)}</span></div>`).join("");
-    }
-  });
-}
-
-/* ---- Gauge canvas ---- */
-function drawGauge(score){
-  const c=document.getElementById("gauge"), ctx=c.getContext("2d");
-  const W=c.width,H=c.height,cx=W/2,cy=H-12,R=130;
-  ctx.clearRect(0,0,W,H);
-  const segs=[[0,30,"#5b6577"],[30,55,"#f5a623"],[55,75,"#4f9cff"],[75,90,"#22d3a7"],[90,100,"#a855f7"]];
-  const max=100;
-  segs.forEach(([a,b,col])=>{
-    const sa=Math.PI+(a/max)*Math.PI, ea=Math.PI+(b/max)*Math.PI;
-    ctx.beginPath(); ctx.arc(cx,cy,R,sa,ea); ctx.lineWidth=20; ctx.strokeStyle=col; ctx.stroke();
-  });
-  // needle
-  const sc=Math.max(0,Math.min(score,max));
-  const ang=Math.PI+(sc/max)*Math.PI;
-  ctx.beginPath();
-  ctx.moveTo(cx,cy);
-  ctx.lineTo(cx+Math.cos(ang)*(R-14), cy+Math.sin(ang)*(R-14));
-  ctx.lineWidth=3; ctx.strokeStyle="#e6ebf2"; ctx.stroke();
-  ctx.beginPath(); ctx.arc(cx,cy,6,0,2*Math.PI); ctx.fillStyle="#e6ebf2"; ctx.fill();
-  // ticks
-  ctx.fillStyle="#8b97a8"; ctx.font="10px Inter"; ctx.textAlign="center";
-  ctx.fillText("0", cx-R, cy+4);
-  ctx.fillText("160", cx+R, cy+4);
-}
-
-/* ---- Radar canvas ---- */
-function drawRadar(X){
-  const c=document.getElementById("radar"), ctx=c.getContext("2d");
-  const W=c.width,H=c.height,cx=W/2,cy=H/2+6,R=110,N=X.length;
-  ctx.clearRect(0,0,W,H);
-  // grid rings
-  for(let ring=1;ring<=4;ring++){
-    ctx.beginPath();
-    for(let i=0;i<=N;i++){
-      const a=-Math.PI/2+(i%N)/N*2*Math.PI;
-      const rr=R*ring/4;
-      const x=cx+Math.cos(a)*rr, y=cy+Math.sin(a)*rr;
-      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
-    }
-    ctx.strokeStyle="rgba(255,255,255,.07)"; ctx.lineWidth=1; ctx.stroke();
-  }
-  // spokes + labels
-  ctx.fillStyle="#8b97a8"; ctx.font="9px Inter";
-  for(let i=0;i<N;i++){
-    const a=-Math.PI/2+i/N*2*Math.PI;
-    ctx.beginPath(); ctx.moveTo(cx,cy);
-    ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);
-    ctx.strokeStyle="rgba(255,255,255,.06)"; ctx.stroke();
-    const lx=cx+Math.cos(a)*(R+14), ly=cy+Math.sin(a)*(R+14);
-    ctx.textAlign="center"; ctx.fillText(COMP_KEYS[i], lx, ly+3);
-  }
-  // data polygon
-  ctx.beginPath();
-  for(let i=0;i<=N;i++){
-    const idx=i%N;
-    const a=-Math.PI/2+idx/N*2*Math.PI;
-    const rr=R*Math.max(0,Math.min(X[idx],1));
-    const x=cx+Math.cos(a)*rr, y=cy+Math.sin(a)*rr;
-    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
-  }
-  ctx.closePath();
-  ctx.fillStyle="rgba(79,156,255,.22)"; ctx.fill();
-  ctx.strokeStyle="#4f9cff"; ctx.lineWidth=2; ctx.stroke();
-  // data points
-  for(let i=0;i<N;i++){
-    const a=-Math.PI/2+i/N*2*Math.PI;
-    const rr=R*Math.max(0,Math.min(X[i],1));
-    ctx.beginPath(); ctx.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,3,0,2*Math.PI);
-    ctx.fillStyle="#22d3a7"; ctx.fill();
-  }
-}
-
 /* ============================================================
-   UI BUILDERS — field definitions
+   WHAT THE SCREEN SHOWS
+   Every input by its key in D, with a name and a line of help.
    ============================================================ */
-// field spec: [param, key, label, hint, type, opts]
-//  type: 'range01' | 'num' | 'toggle' | 'select'
-const FIELDS={
-  p1:{title:"P1 · Money — Can they pay?", weight:"0.25", fields:[
-    ["b","Budget (₹)","Total budget the buyer can realistically spend.","num"],
-    ["d","Deal value (₹)","Expected contract value of this deal.","num"],
-    ["c","Budget confirmation","Confidence the budget is confirmed & usable.","range01"],
-    ["t","Months to fiscal alignment","How far out the buying cycle sits.","num"],
-    ["f2","Funding security","Stability of the funding source.","range01"],
-    ["m","Multi-year willingness","Openness to contracts beyond one year.","range01"],
-    ["p","Procurement ease","1.0 simple … 0.5 full RFP committee.","range01"],
-    ["n_confirmed_budget","Confirmed-budget deals","Past deals with confirmed budget (evidence).","num"],
-    ["n_similar_deals","Similar deals sampled","Comparable historical deals.","num"],
-  ]},
-  p2:{title:"P2 · Fit — Does our product solve their problem?", weight:"0.20", fields:[
-    ["r","Industry match","Alignment with proven industries.","range01"],
+const FACTORS=[
+  {name:"Money", ask:"Can they pay?", fields:[
+    ["b","Budget","What the buyer can realistically spend.","money"],
+    ["d","Deal value","The expected contract value.","money"],
+    ["c","Budget confirmed","How sure you are that the money is really there.","range01"],
+    ["t","Months to their budget year","How far away their buying cycle is.","num"],
+    ["f2","Funding security","How stable their source of money is.","range01"],
+    ["m","Open to several years","Would they sign for more than one year?","range01"],
+    ["p","Easy to buy from us","1 is simple, 0.5 is a full bidding committee.","range01"],
+    ["n_confirmed_budget","Past deals with a confirmed budget","Your track record with deals like this.","num"],
+    ["n_similar_deals","Similar past deals","How many you are comparing against.","num"]]},
+  {name:"Fit", ask:"Does our product solve their problem?", fields:[
+    ["r","Industry match","Have we done well in this industry?","range01"],
     ["s","Solution fit","How directly we solve their problem.","range01"],
-    ["p","Problem clarity","How well they articulate the problem.","range01"],
-    ["cs","Current solution exists","0 none · 0.5 partial · 1 full alternative.","range01"],
-    ["d","Dissatisfaction","How unhappy with the status quo.","range01"],
-    ["c","Custom work needed","Extra development/config required.","range01"],
-    ["c2","Compliance fit","0 non-compliant · 0.5 partial · 1 full.","range01"],
-    ["u","Use cases articulated","Distinct articulated use cases.","num"],
-    ["n_features_available","Features available","Required features already supported.","num"],
-    ["n_features_needed","Features needed","Total features expected.","num"],
-  ]},
-  p3:{title:"P3 · Power — Are we talking to the decision-maker?", weight:"0.25", fields:[
-    ["r","Contact seniority","Organizational seniority of main contact.","range01"],
-    ["d","Decision involvement","0 none · 0.5 influencer · 1 final.","range01"],
-    ["n","Stakeholders identified","People involved in approval (cap ~5).","num"],
-    ["o","Org alignment","Internal agreement the priority is real.","range01"],
-    ["p","Access to decision-maker","Quality of access to budget holder.","range01"],
-    ["n_stakeholders_supportive","Supportive stakeholders","Stakeholders backing the deal.","num"],
-    ["n_stakeholders_met","Stakeholders met","Stakeholders actually engaged.","num"],
-  ]},
-  p4:{title:"P4 · Momentum — Is this deal moving forward?", weight:"0.20", fields:[
-    ["t","Days until decision","Expected days until they decide.","num"],
-    ["t1","Trigger event active","A business event forcing a decision.","toggle"],
-    ["t2","Days until trigger deadline","Days until the trigger deadline.","num"],
-    ["ep","Evaluation process maturity","How structured the buying process is.","range01"],
-    ["ns","Next step defined","A clear mutually-agreed next action.","toggle"],
-    ["cp","Competing priorities","0 top priority … 1 heavily distracted.","range01"],
-  ]},
-  p5:{title:"P5 · Engagement — How active are they?", weight:"0.12", fields:[
-    ["n1","Email opens","Channel activity count.","num"],
-    ["n2","Email replies","Channel activity count.","num"],
-    ["n3","Meetings held","Strong buying signal.","num"],
-    ["n4","Calls","Channel activity count.","num"],
-    ["n5","Web sessions","Channel activity count.","num"],
-    ["n6","Downloads","Channel activity count.","num"],
-    ["n7","Pricing page visits","Strong buying signal.","num"],
-    ["n8","Demo requests","Strongest buying signal.","num"],
-    ["n9","Social/community","Channel activity count.","num"],
-    ["t","Days since last interaction","Recency of last meaningful touch.","num"],
-    ["c","Channel diversity","Distinct channels used.","num"],
-    ["m","Negative signals","Unsubscribes, no-shows, etc.","num"],
-  ]},
-  p6:{title:"P6 · Company & Market Fit", weight:"0.06", fields:[
-    ["seg","Segment match","Customer segment alignment.","range01"],
-    ["emp","Employee-size fit","Fit relative to ideal headcount.","range01"],
-    ["rev","Revenue fit","Fit relative to ideal revenue.","range01"],
-    ["tech","Tech-stack compatibility","Technology compatibility.","range01"],
-    ["geo","Geographic alignment","Active service-region alignment.","range01"],
-    ["gro","Growth trajectory","Company growth direction.","range01"],
-    ["f","Financial health","Credit-risk inverse.","range01"],
-    ["d","Digital adoption readiness","Readiness to adopt.","range01"],
-    ["l","Language/culture fit","Language & culture compatibility.","range01"],
-  ]},
-  p7:{title:"P7 · Lead Source Quality", weight:"0.03", fields:[
-    ["q","Source channel quality","Historical channel effectiveness.","range01"],
-    ["p","Campaign/asset quality","Performance of the entry campaign.","range01"],
-    ["r","Data richness at entry","0 email-only … 1 full profile.","range01"],
-    ["s","Inbound vs outbound","0.4 outbound · 1.0 inbound.","range01"],
-    ["n_converted_from_source","Converted from source","Conversions from this source.","num"],
-    ["n_leads_from_source","Leads from source","Total leads from this source.","num"],
-  ]},
-  p8:{title:"P8 · Competitive Landscape", weight:"0.055", fields:[
-    ["k","Sole vendor","We are the only vendor considered.","toggle"],
-    ["n","Competitors in deal","Number of credible competitors.","num"],
-    ["s","Incumbent strength","How entrenched the current vendor is.","range01"],
-    ["d","Differentiation","How clearly we stand apart.","range01"],
-    ["c","Switching cost","0 trivial … 1 massive.","range01"],
-    ["n_wins","Wins in sample","Wins within comparable history.","num"],
-    ["n_competitive_deals","Competitive deals sampled","Historical competitive deals (>5).","num"],
-  ]},
-  p9:{title:"P9 · Relationship & Trust Equity", weight:"0.055", fields:[
-    ["pb","Previous relationship","0 net-new · 0.5 lapsed · 1 active.","range01"],
-    ["rt","Relationship tenure (months)","Tenure of the relationship.","num"],
-    ["nps","Sentiment (NPS)","-1 detractor … 0 passive … 1 promoter.","range11"],
-    ["es","Executive sponsor","0 none · 0.5 acquaintance · 1 strong.","range01"],
-    ["t","Trust indicators","Transparency & collaboration signals.","range01"],
-    ["rc","Reference customer","Relevant success story available.","range01"],
-    ["n","Negative experience","0 none · 0.5 minor · 1 serious.","range01"],
-  ]},
-  p10:{title:"P10 · Strategic & Lifetime Value", weight:"0.075", fields:[
-    ["ltv","Lifetime value (₹)","Estimated lifetime value.","num"],
-    ["cac","Acquisition cost (₹)","Customer acquisition cost.","num"],
-    ["cs","Cross-sell opportunity","Up-sell potential after purchase.","range01"],
-    ["b","Brand value","Reputational benefit of winning.","range01"],
-    ["m","Market expansion","0 no · 0.5 strengthen · 1 new market.","range01"],
-    ["e","Expansion probability","Likelihood the account grows.","range01"],
-    ["c","Churn risk","Predicted cancellation probability.","range01"],
-    ["n_expanded","Expanded accounts","Similar accounts that expanded.","num"],
-    ["n_similar_accounts","Similar accounts","Comparable accounts (evidence).","num"],
-  ]},
-};
-
-const GATE_DEFS=[
-  ["G1","Capital","Realistic financial ability & funding path exist."],
-  ["G2","Communication","Contact has not opted out / sent cease-and-desist."],
-  ["G3","Pipeline","Not a duplicate or existing active customer."],
-  ["G4","Sanctions","Not on a sanctions / compliance blacklist."],
-  ["G5","Geographic","Region we can legally sell to & support."],
-  ["G6","Industry","Industry our policy permits serving."],
-  ["G7","Technical","Product can technically serve the core need."],
+    ["p","Problem clarity","How well they can explain the problem.","range01"],
+    ["cs","Has a solution today","0 is none, 0.5 is partial, 1 is a full alternative.","range01"],
+    ["d","Unhappy with it","How much the current way frustrates them.","range01"],
+    ["c","Custom work needed","Extra building or setup. Lower is better.","range01"],
+    ["c2","Meets their compliance rules","0 is no, 0.5 is partly, 1 is fully.","range01"],
+    ["u","Use cases they named","Separate, concrete uses they described.","num"],
+    ["n_features_available","Features we already have","Out of the ones they need.","num"],
+    ["n_features_needed","Features they need","Everything they expect.","num"]]},
+  {name:"Power", ask:"Are we talking to the decision-maker?", fields:[
+    ["r","Seniority of our contact","How high up they are.","range01"],
+    ["d","Say in the decision","0 is none, 0.5 is influence, 1 is the final word.","range01"],
+    ["n","People who must approve","How many we have identified. Counts up to 5.","num"],
+    ["o","Agreement inside the company","Do they agree this is a real priority?","range01"],
+    ["p","Access to the budget holder","How well we can reach them.","range01"],
+    ["n_stakeholders_supportive","People on our side","Out of the ones we have met.","num"],
+    ["n_stakeholders_met","People we have met","Everyone actually spoken to.","num"]]},
+  {name:"Momentum", ask:"Is this deal moving forward?", fields:[
+    ["t","Days until they decide","Expected days to a decision.","num"],
+    ["t1","Something forces a decision","A deadline or event on their side.","toggle"],
+    ["t2","Days until that deadline","Counts only if the switch above is on.","num"],
+    ["ep","Maturity of their buying process","How structured it is.","range01"],
+    ["ns","Next step agreed","Both sides know what happens next.","toggle"],
+    ["cp","Competing priorities","0 means we come first. Lower is better.","range01"]]},
+  {name:"Engagement", ask:"How active are they?", fields:[
+    ["n1","Emails opened","","num"],
+    ["n2","Emails answered","","num"],
+    ["n3","Meetings held","A strong buying signal.","num"],
+    ["n4","Calls","","num"],
+    ["n5","Website visits","","num"],
+    ["n6","Downloads","","num"],
+    ["n7","Pricing page visits","A strong buying signal.","num"],
+    ["n8","Demo requests","The strongest buying signal.","num"],
+    ["n9","Social and community","","num"],
+    ["t","Days since the last contact","Recent contact counts for more.","num"],
+    ["c","Different channels used","Email, calls, meetings and so on.","num"],
+    ["m","Bad signals","Unsubscribes, no-shows. Lower is better.","num"]]},
+  {name:"Company", ask:"Is this the kind of company we serve well?", fields:[
+    ["seg","Customer segment match","","range01"],
+    ["emp","Right number of employees","","range01"],
+    ["rev","Right revenue","","range01"],
+    ["tech","Their technology works with ours","","range01"],
+    ["geo","In a region we serve","","range01"],
+    ["gro","Growing or shrinking","1 is growing fast.","range01"],
+    ["f","Financial health","1 is very safe.","range01"],
+    ["d","Ready for new tools","","range01"],
+    ["l","Language and culture match","","range01"]]},
+  {name:"Source", ask:"Did they come from a channel that converts?", fields:[
+    ["q","Quality of the channel","How well it has worked before.","range01"],
+    ["p","Quality of the campaign","The one that brought them in.","range01"],
+    ["r","How much we know at entry","0 is only an email, 1 is a full profile.","range01"],
+    ["s","Who contacted whom","0.4 is us to them, 1 is them to us.","range01"],
+    ["n_converted_from_source","Customers won from this channel","Out of the leads below.","num"],
+    ["n_leads_from_source","Leads from this channel","","num"]]},
+  {name:"Competition", ask:"Can we beat the other vendors?", fields:[
+    ["k","We are the only vendor","This alone gives full marks.","toggle"],
+    ["n","Competitors in the deal","Serious ones. Lower is better.","num"],
+    ["s","Strength of their current vendor","Lower is better.","range01"],
+    ["d","How different we are","How clearly we stand apart.","range01"],
+    ["c","Cost of switching to us","0 is trivial, 1 is massive. Lower is better.","range01"],
+    ["n_wins","Competitive deals we won","Out of the ones below.","num"],
+    ["n_competitive_deals","Competitive deals so far","","num"]]},
+  {name:"Relationship", ask:"Do they already trust us?", fields:[
+    ["pb","Worked together before","0 is never, 0.5 is in the past, 1 is now.","range01"],
+    ["rt","Months we have known them","","num"],
+    ["nps","How they talk about us","-1 is badly, 0 is neutral, 1 is warmly.","range11"],
+    ["es","Backing from an executive","0 is none, 0.5 is a contact, 1 is strong.","range01"],
+    ["t","Signs of trust","Open, honest and easy to work with.","range01"],
+    ["rc","Success story to show","A similar customer they can talk to.","range01"],
+    ["n","Bad experience with us","0 is none, 1 is serious. Lower is better.","range01"]]},
+  {name:"Future value", ask:"What is this customer worth over time?", fields:[
+    ["ltv","Lifetime value","Estimated, over the whole relationship.","money"],
+    ["cac","Cost to win them","","money"],
+    ["cs","Room to sell more","After the first purchase.","range01"],
+    ["b","Good for our name","What winning them does for our reputation.","range01"],
+    ["m","Opens a new market","0 is no, 0.5 is stronger, 1 is new.","range01"],
+    ["e","Likely to grow","Will the account get bigger?","range01"],
+    ["c","Risk of leaving","Lower is better.","range01"],
+    ["n_expanded","Similar customers that grew","Out of the ones below.","num"],
+    ["n_similar_accounts","Similar customers","","num"]]},
 ];
-const MOD_DEFS=[
-  ["M1","Data reliability","Are key deal details confirmed?",0.5,1.0],
-  ["M2","Sales capacity","Bandwidth & right rep available?",0.5,1.0],
-  ["M3","Legal complexity","Severity of non-standard contract terms.",0.6,1.0],
-  ["M4","Payment risk","Currency / payment-cycle / market risk.",0.7,1.0],
-  ["M5","Execution complexity","Multi-location, customisation, approvals.",0.6,1.0],
+const RULES=[
+  ["Capital","They have the money, or a real way to get it."],
+  ["Communication","They have not asked us to stop contacting them."],
+  ["Pipeline","Not a duplicate, and not a customer already."],
+  ["Sanctions","Not on a sanctions or compliance blacklist."],
+  ["Geography","A region where we can legally sell and give support."],
+  ["Industry","An industry our policy lets us serve."],
+  ["Technical","Our product can do the core job."],
 ];
+const RISKS=[
+  ["Data reliability","Are the key details of the deal confirmed?",0.5,1.0],
+  ["Sales capacity","Is the right person free to work on it?",0.5,1.0],
+  ["Legal complexity","How unusual are the contract terms?",0.6,1.0],
+  ["Payment risk","Currency, payment terms and market risk.",0.7,1.0],
+  ["Execution complexity","Many locations, custom work, many approvals.",0.6,1.0],
+];
+/* plain names for the numbers in "Show the working", in the order the math gives them */
+const WORKING=[
+  ["Budget against price","Budget confirmed","Close to their budget year","Funding security","Open to several years","Easy to buy"],
+  ["What fits","Little in the way","Use cases named","Features we already have"],
+  ["Senior and involved contact","People identified","Support inside the company","Access to the budget holder"],
+  ["Decision is near","Event that forces a decision","Clear buying process","Few competing priorities"],
+  ["Activity over all channels","How recent it is","Activity is rising","Variety of channels","Free of bad signals"],
+  ["Fit before the stretch"],
+  ["Channel quality, with its record","Campaign quality","What we know at entry","Who contacted whom"],
+  ["Few competitors","Our record of winning","Easy to switch","How different we are"],
+  ["Length of the relationship","Trust","Free of bad experiences"],
+  ["Lifetime value against cost","Room to sell more","Strategic value","Unlikely to leave"],
+];
+const STRETCH=new Set([3,5,8]);   /* these three scores are spread out before they are combined */
 
-function buildGates(){
-  document.getElementById("gateGrid").innerHTML=GATE_DEFS.map((g,i)=>{
-    const pass=D.gates[i]!=="t";
-    return `<div class="gate" onclick="toggleGate(${i})">
-      <div class="g-top"><span class="g-name">${g[0]} · ${g[1]}</span>
-      <span class="pill ${pass?'pass':'fail'}" id="gate-pill-${i}">${pass?'PASS':'FAIL'}</span></div>
-      <div class="g-desc">${g[2]}</div></div>`;
-  }).join("");
-}
-function toggleGate(i){
-  D.gates[i]=D.gates[i]==="t"?"f":"t";
-  const pass=D.gates[i]!=="t";
-  const p=document.getElementById(`gate-pill-${i}`);
-  p.className=`pill ${pass?'pass':'fail'}`; p.textContent=pass?'PASS':'FAIL';
-  recompute();
-}
-
-function buildMods(){
-  document.getElementById("modBody").innerHTML=MOD_DEFS.map((m,i)=>{
-    return `<div class="mod-row" title="${m[2]}">
-      <label>${m[0]} · ${m[1]}</label>
-      <input type="range" min="${m[3]}" max="${m[4]}" step="0.01" value="${D.modifiers[i]}"
-        oninput="setMod(${i},this.value)">
-      <span class="mv" id="mod-v-${i}">${D.modifiers[i].toFixed(2)}</span>
-    </div>`;
-  }).join("");
-}
-function setMod(i,v){
-  D.modifiers[i]=parseFloat(v);
-  document.getElementById(`mod-v-${i}`).textContent=parseFloat(v).toFixed(2);
-  recompute();
-}
-
-function buildParams(){
-  let html="";
-  Object.keys(FIELDS).forEach((pk,pi)=>{
-    const spec=FIELDS[pk];
-    const fieldsHtml=spec.fields.map(f=>renderField(pk,f)).join("");
-    html+=`<div class="param" id="param-${pi}">
-      <div class="param-head" onclick="document.getElementById('param-${pi}').classList.toggle('open')">
-        <div class="param-title">${spec.title}</div>
-        <div class="param-meta">
-          <span class="weight-tag">WEIGHT ${spec.weight}</span>
-          <span class="score-tag" id="score-${pi}">—</span>
-          <span class="chev">▸</span>
-        </div>
-      </div>
-      <div class="param-body">
-        <div class="field-grid">${fieldsHtml}</div>
-        <div class="math-toggle" onclick="document.getElementById('math-${pi}').classList.toggle('show')">▸ Show the math</div>
-        <div class="math-box" id="math-${pi}"></div>
-      </div>
-    </div>`;
-  });
-  document.getElementById("paramContainer").innerHTML=html;
-}
-function renderField(pk, f){
-  const [key,label,hint,type]=f;
-  const val=D[pk][key];
-  if(type==="toggle"){
-    const on=val===1;
-    return `<div class="field"><label>${label}</label>
-      <div class="toggle-row">
-        <label class="switch"><input type="checkbox" ${on?'checked':''}
-          onchange="setVal('${pk}','${key}',this.checked?1:0)"><span class="slider-tg"></span></label>
-        <span class="hint">${hint}</span>
-      </div></div>`;
-  }
-  if(type==="num"){
-    return `<div class="field"><label>${label}</label>
-      <input type="number" value="${val}" step="any" oninput="setVal('${pk}','${key}',parseFloat(this.value))">
-      <span class="hint">${hint}</span></div>`;
-  }
-  // range01 / range11
-  const min=type==="range11"?-1:0;
-  return `<div class="field"><label>${label}<span class="lv" id="lv-${pk}-${key}">${(+val).toFixed(2)}</span></label>
-    <input type="range" min="${min}" max="1" step="0.01" value="${val}"
-      oninput="setVal('${pk}','${key}',parseFloat(this.value)); document.getElementById('lv-${pk}-${key}').textContent=parseFloat(this.value).toFixed(2)">
-    <span class="hint">${hint}</span></div>`;
-}
-function setVal(pk,key,v){
-  if(isNaN(v)) v=0;
-  D[pk][key]=v;
-  recompute();
-}
-
-/* ============================================================
-   TOOLBAR ACTIONS
-   ============================================================ */
-function toast(msg){
-  const t=document.getElementById("toast");
-  t.textContent=msg; t.classList.add("show");
-  setTimeout(()=>t.classList.remove("show"),1800);
-}
-function resetSample(){
-  D=JSON.parse(JSON.stringify(SAMPLE));
-  rebuildAll(); toast("Reset to sample scenario");
-}
-function randomize(){
-  for(const pk in FIELDS){
-    FIELDS[pk].fields.forEach(([key,,,type])=>{
-      if(type==="range01") D[pk][key]=+(Math.random()).toFixed(2);
-      else if(type==="range11") D[pk][key]=+(Math.random()*2-1).toFixed(2);
-      else if(type==="toggle") D[pk][key]=Math.random()<0.5?0:1;
-      else if(type==="num"){
-        const cur=D[pk][key];
-        if(cur>1000) D[pk][key]=Math.round((Math.random()*1500000+50000));
-        else D[pk][key]=Math.round(Math.random()*25);
-      }
-    });
-  }
-  D.modifiers=D.modifiers.map((_,i)=>+(Math.random()*(1-MOD_DEFS[i][3])+MOD_DEFS[i][3]).toFixed(2));
-  rebuildAll(); toast("Randomized scenario");
-}
-function rebuildAll(){ buildGates(); buildMods(); buildParams(); recompute(); }
-function copySummary(){
+function compute(){
   const r=[computeP1(D.p1),computeP2(D.p2),computeP3(D.p3),computeP4(D.p4),computeP5(D.p5),
            computeP6(D.p6),computeP7(D.p7),computeP8(D.p8),computeP9(D.p9),computeP10(D.p10)];
+  const X=r.map(o=>o.X);
   const g=D.gates.map(x=>x==="t"?0:1).reduce((a,b)=>a*b,1);
   const m=D.modifiers.reduce((a,b)=>a*b,1);
-  const sig=new Set([3,5,8]);
-  const Xf=r.map((o,i)=> sig.has(i)?sigmoid_transform(o.X,0.50,8.0):o.X).map(x=>Math.max(0,Math.min(1,x)));
-  const Cmu=choquetIntegral(Xf), muN=mu(new Set([...Array(10).keys()]));
+  const Xf=X.map((x,i)=> STRETCH.has(i)?sigmoid_transform(x,0.50,8.0):x).map(x=>Math.max(0,Math.min(1,x)));
+  const Cmu=choquetIntegral(Xf);
+  const muN=mu(new Set([...Array(10).keys()]));
   const S=100*g*m*(Cmu/muN);
+  /* what each factor adds: the score with it, less the score without it, scaled so that all ten add up */
+  const contrib=Xf.map((_,i)=>Math.max(0,Cmu-choquetIntegral(Xf.map((v,j)=>j===i?0:v))));
+  const cSum=contrib.reduce((a,b)=>a+b,0)||1;
+  return {X,Xf,r,g,m,S,Cmu,muN,add:contrib.map(c=>(c/cSum)*S)};
+}
+function randomize(){
+  FACTORS.forEach((f,i)=>f.fields.forEach(([key,,,type])=>{
+    const p=D["p"+(i+1)];
+    if(type==="range01") p[key]=+(Math.random()).toFixed(2);
+    else if(type==="range11") p[key]=+(Math.random()*2-1).toFixed(2);
+    else if(type==="toggle") p[key]=Math.random()<0.5?0:1;
+    else if(p[key]>1000) p[key]=Math.round(Math.random()*1500000+50000);
+    else p[key]=Math.round(Math.random()*25);
+  }));
+  D.modifiers=D.modifiers.map((_,i)=>+(Math.random()*(1-RISKS[i][2])+RISKS[i][2]).toFixed(2));
+}
+function summary(){
+  const {S,g,m,r}=compute();
   let txt=`LEAD SCORE: ${S.toFixed(2)} / 100  (${bandFor(S).label})\n`;
   txt+=`Gates: ${g===1?'PASS':'FAIL'} | Modifier M=${m.toFixed(3)}\n\n`;
   r.forEach((o,i)=> txt+=`X${i+1} ${PARAM_NAMES[i]}: ${o.X.toFixed(4)}\n`);
-  navigator.clipboard.writeText(txt).then(()=>toast("Summary copied to clipboard"));
-}
-function exportScenario(){
-  const blob=new Blob([JSON.stringify(D,null,2)],{type:"application/json"});
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob); a.download="lead-scenario.json"; a.click();
-  toast("Scenario exported");
-}
-function importScenario(e){
-  const file=e.target.files[0]; if(!file) return;
-  const reader=new FileReader();
-  reader.onload=()=>{
-    try{
-      const obj=JSON.parse(reader.result);
-      D=Object.assign(JSON.parse(JSON.stringify(SAMPLE)),obj);
-      rebuildAll(); toast("Scenario imported");
-    }catch(err){ toast("Invalid scenario file"); }
-  };
-  reader.readAsText(file);
-  e.target.value="";
+  return txt;
 }
 
+return {
+  id:"lead", repo:"Lead_Score", kind:"Lead score", ask:"Is this deal worth chasing?",
+  noun:"deal", max:100, places:2, stops:[0,30,55,75,90], bands:["Cold","Developing","Qualified","Strong","Exceptional"],
+  factors:FACTORS.map((f,i)=>({...f, weight:A_VALS[i]})), rules:RULES,
+  risks:RISKS.map(([name,text,min,max])=>({name,text,min,max,step:0.01})),
+  get:(i,key)=>D["p"+(i+1)][key], set:(i,key,v)=>{ D["p"+(i+1)][key]=isNaN(v)?0:v; },
+  passed:i=>D.gates[i]!=="t", flip:i=>{ D.gates[i]=D.gates[i]==="t"?"f":"t"; },
+  risk:i=>D.modifiers[i], setRisk:(i,v)=>{ D.modifiers[i]=v; },
+  read(){
+    const c=compute();
+    return {score:c.S, G:c.g, M:c.m, core:c.Cmu/c.muN, x:c.X, counted:c.Xf, add:c.add, band:bandFor(c.S).label,
+      working:c.r.map((o,i)=>Object.entries(o.math).map(([code,v],k)=>["sole_vendor"===code?"The only vendor":WORKING[i][k],code,v.toFixed(5)]))};
+  },
+  reset(){ D=JSON.parse(JSON.stringify(SAMPLE)); }, randomize, summary,
+  file:"lead-scenario.json", save:()=>JSON.stringify(D,null,2),
+  load:text=>{ const obj=JSON.parse(text); D=Object.assign(JSON.parse(JSON.stringify(SAMPLE)),obj); },
+  pairs:{plus:["Money","Momentum"], minus:["Engagement","Company"]},
+  formula:"choquet",
+  built:["Each of the ten factors gets its own score from 0 to 1. Momentum, Company and Relationship are then stretched, so that average answers fall further apart.","blend"],
+  methods:["bayes","fade","robust","together"],
+};
+})();
+</script>
+<script>
 /* ============================================================
-   INIT
+   THE CROWN
+   A disc of polished metal with one hill for each factor. A taller hill means a
+   better score, a wider one counts for more. The rail round the edge fills with
+   light up to the final score, and grains of light run from every hill to the
+   middle, as many as the points it adds. Plain WebGL2, no libraries. Without
+   WebGL2 the same crown is drawn with lines.
    ============================================================ */
-rebuildAll();
-// open first param by default
-document.getElementById("param-0").classList.add("open");
+const Scene=(()=>{
+const TAU=Math.PI*2, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t);
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const lite=matchMedia("(max-width: 1020px), (hover: none) and (pointer: coarse)").matches;
+const RIDGE=0.655, WIDE=0.235, HIGH=0.52, DEEP=0.13, GAP=0.46, START=Math.PI+GAP, SWEEP=TAU-2*GAP, MOST=14;
+
+/* ─── WHAT IS SHOWN, AND WHAT IT IS MOVING TOWARD ──────────── */
+let at=[], half=[], stops=[], names=0;
+const now={h:[],glow:[],score:0,raw:0,dead:0,lift:0}, want={h:[],glow:[],score:0,raw:0,dead:0,lift:1};
+const wave={at:0,since:-99}, sweep={since:-99};
+let clock=0, picked=-1, over=-1, host=null, crown=null, canvas=null, view=null, tags=[], onPick=()=>{}, grains=null, dirty=true;
+
+/* the same height in the shader and here: hills in a ring, a rail round the edge */
+const apart=d=>Math.abs(((d+Math.PI)%TAU+TAU)%TAU-Math.PI);
+const bump=(i,a)=>{ const d=apart(a-at[i])/half[i]; if(d>=1) return 0; const c=Math.cos(d*Math.PI/2); return c*c; };
+const ridge=r=>{ const q=clamp((r-RIDGE)/WIDE,-1,1), c=Math.cos(q*Math.PI/2); return c*c; };
+function height(a,r){
+  let f=0; if(r>0.42&&r<0.89){ for(let i=0;i<names;i++) f+=now.h[i]*bump(i,a); f*=ridge(r); }
+  return f*HIGH*now.lift*(1-0.9*now.dead);
+}
+
+/* ─── CAMERA ───────────────────────────────────────────────── */
+const cam={yaw:0,pitch:0.62,dist:4.1,F:900,x:0,y:0,W:0,H:0,R:200,base:0.62};
+function project(x,y,z){
+  const c=Math.cos(cam.yaw), s=Math.sin(cam.yaw), C=Math.cos(cam.pitch), S=Math.sin(cam.pitch);
+  const x1=x*c+z*s, z1=z*c-x*s, y2=y*C-z1*S, w=cam.dist-(y*S+z1*C);
+  return [cam.x+cam.F*x1/w, cam.y-cam.F*y2/w, w];
+}
+/* from a point on the screen back to the disc: its angle and its distance from the middle */
+function under(px,py){
+  const u=(px-cam.x)/cam.F, v=(cam.y-py)/cam.F, C=Math.cos(cam.pitch), S=Math.sin(cam.pitch), Y=0.16;
+  const z1=(Y*C-v*(cam.dist-Y*S))/(S-v*C), x1=u*(cam.dist-Y*S-z1*C), c=Math.cos(cam.yaw), s=Math.sin(cam.yaw), x=x1*c-z1*s, z=x1*s+z1*c;
+  return [Math.atan2(x,-z), Math.hypot(x,z)];
+}
+const nearest=(px,py)=>{ const [a,r]=under(px,py); if(r<0.4||r>1.05) return -1; let b=-1,d=9; at.forEach((c,i)=>{ const e=apart(a-c)/half[i]; if(e<d){ d=e; b=i; } }); return b; };
+function frame(){
+  const C=canvas.getBoundingClientRect(), B=crown.getBoundingClientRect(); cam.W=canvas.clientWidth; cam.H=canvas.clientHeight;
+  const small=B.width<620, side=small?14:92, tight=B.height<350, top=small?30:tight?22:44, low=small?6:tight?24:42; crown.classList.toggle("tight",tight); room=[B.width,B.height]; box=tags.map(el=>[el.offsetWidth,el.offsetHeight]);
+  cam.base=small?0.7:0.62; const S=Math.sin(cam.base), Cc=Math.cos(cam.base);
+  /* the disc in units of its own radius, seen in perspective */
+  const up=(RIDGE*S+HIGH*Cc)/(1+(RIDGE*Cc-HIGH*S)/cam.dist), down=(S+DEEP*Cc)/(1-(Cc-DEEP*S)/cam.dist), wide=1.03;
+  cam.R=Math.max(90,Math.min((B.width/2-side)/wide,(B.height-top-low)/(up+down)));
+  cam.F=cam.R*cam.dist; cam.x=B.left-C.left+B.width/2; cam.y=B.top-C.top+top+up*cam.R+Math.max(0,(B.height-top-low-(up+down)*cam.R)/2);
+  crown.style.setProperty("--r",cam.R.toFixed(1)+"px"); crown.style.setProperty("--y",(cam.y-(B.top-C.top)).toFixed(1)+"px");
+}
+
+/* ─── SHADERS ──────────────────────────────────────────────── */
+const SHARED=`#version 300 es
+precision highp float; precision highp int;
+const float PI = 3.14159265, TAU = 6.2831853; const vec3 INK = vec3(.93, .96, 1.);
+uniform vec4 uL[${MOST}]; uniform int uN; uniform vec4 uCam, uView; uniform float uTime, uLift, uDead;
+float apart(float d) { return abs(mod(d + PI, TAU) - PI); }
+/* uL: angle, half its width, height, glow */
+float bump(int i, float a) { float d = min(apart(a - uL[i].x) / uL[i].y, 1.), c = cos(d * PI * .5); return c * c; }
+float ridge(float r) { float c = cos(clamp((r - ${RIDGE}) / ${WIDE}, -1., 1.) * PI * .5); return c * c; }
+float ground(float a, float r) {
+  float f = 0.; if (r > .42 && r < .89) { for (int i = 0; i < uN; i++) f += uL[i].z * bump(i, a); f *= ridge(r); }
+  return f * ${HIGH} * uLift * (1. - .9 * uDead) + .034 * (smoothstep(.892, .906, r) - smoothstep(.976, .99, r)) - .03 * (1. - smoothstep(.05, .4, r));
+}
+vec3 turn(vec3 p) {
+  float c = cos(uCam.x), s = sin(uCam.x), C = cos(uCam.y), S = sin(uCam.y); vec3 q = vec3(p.x * c + p.z * s, p.y, p.z * c - p.x * s);
+  return vec3(q.x, q.y * C - q.z * S, q.y * S + q.z * C);
+}
+/* uCam: yaw, pitch, distance, focal length. uView: centre, size */
+vec4 lens(vec3 q) { float w = uCam.z - q.z; vec2 px = uView.xy + uCam.w * vec2(q.x, -q.y) / w; return vec4((px / uView.zw * vec2(2., -2.) + vec2(-1., 1.)) * w, 1.5 * w - 3.6, w); }
+/* a photo studio in black and white: soft boxes, strip lights, dark floor */
+float studio(vec3 r) {
+  float box = smoothstep(.6, .76, r.y) * smoothstep(.99, .86, r.y) * smoothstep(.62, .2, abs(r.x + .1)) * 1.1;
+  float bar = smoothstep(.055, .012, abs(r.y - .42 - .14 * r.x)) * smoothstep(1., .5, abs(r.x)) * .95;
+  float left = smoothstep(.13, .03, abs(r.x + .72 - .2 * r.y)) * smoothstep(-.5, .1, r.y) * 1.15;
+  float right = smoothstep(.2, .05, abs(r.x - .64)) * smoothstep(-.2, .2, r.y) * smoothstep(.85, .4, r.y) * .7;
+  return .014 + .09 * smoothstep(-.3, 1., r.y) * (1. - .5 * abs(r.x)) + box + bar + left + right;
+}
+`;
+const DISC_VS=SHARED+`
+in vec4 a; out vec3 vN, vP, vO; out float vGlow, vWall;
+void main() {
+  float A = a.x, r = a.y, e = .006, h = ground(A, r); vec3 er = vec3(sin(A), 0., -cos(A)), ea = vec3(cos(A), 0., sin(A));
+  float dr = (ground(A, r + e) - ground(A, r - e)) / (2. * e), da = r > .05 ? (ground(A + e, r) - ground(A - e, r)) / (2. * e * r) : 0.;
+  vec3 n = a.z > .5 ? er : normalize(vec3(0., 1., 0.) - er * dr - ea * da); vec3 o = er * r; o.y = a.z > .5 ? -${DEEP} * a.w : h;
+  vGlow = 0.; for (int i = 0; i < uN; i++) vGlow += uL[i].w * bump(i, A); vGlow *= ridge(r);
+  vec3 q = turn(o); vO = vec3(A, r, o.y); vN = turn(n); vP = q; vWall = a.z > .5 ? 1. - a.w : -1.; gl_Position = lens(q);
+}`;
+const DISC_FS=SHARED+`
+in vec3 vN, vP, vO; in float vGlow, vWall; uniform float uScore, uRaw, uRing; uniform vec2 uLook, uWave; uniform float uStops[5]; out vec4 o;
+float rule(float x, float w) { return (1. - smoothstep(.4, 1.5, abs(fract(x + .5) - .5) / w)) * smoothstep(.5, .12, w); }
+void main() {
+  vec3 v = normalize(vec3(0., 0., uCam.z) - vP), n = normalize(vN), r = reflect(-v, n);
+  r.xz = mat2(cos(uLook.x), -sin(uLook.x), sin(uLook.x), cos(uLook.x)) * r.xz; r.y += uLook.y;
+  float A = vO.x, R = vO.y, y = vO.z, fres = pow(1. - max(dot(n, v), 0.), 4.), pulse = .85 + .15 * sin(uTime * 2.4 - A * 2.);
+  float t = mod(A - ${START.toFixed(5)}, TAU) / ${SWEEP.toFixed(5)}, on = smoothstep(uScore + .004, uScore - .004, t) * step(t, 1.) * (1. - uDead), arc = ${SWEEP.toFixed(5)};
+  float bead = exp(-pow((t - uScore) * arc / .035, 2.)) * step(.002, uScore) * (1. - uDead);
+  /* the light that spills over ends softly at both ends */
+  float q = mod(A - ${START.toFixed(5)}, TAU), e = uScore * arc, soft = max(smoothstep(e + .3, e - .12, q), smoothstep(TAU - .3, TAU, q)) * smoothstep(0., .03, uScore) * (1. - uDead);
+  if (vWall > -.5) {
+    float c = .03 + .3 * pow(vWall, 5.) + .16 * studio(normalize(r + vP * vec3(.5, .2, .2))) * vWall + (.42 * soft + .5 * bead) * vWall * vWall;
+    o = vec4(INK * c, 1.); return;
+  }
+  float steep = smoothstep(.0, .5, 1. - abs(n.y * cos(uCam.y) + n.z * sin(uCam.y)));
+  float c = studio(normalize(r + vP * vec3(.34, .2, .16))) * (.8 + .5 * fres) + .16 * fres;
+  /* two strip lights stand beside the disc, so the slopes facing you carry long highlights */
+  c += steep * (.95 * smoothstep(.16, .02, abs(r.x + .52 - .1 * r.y)) * smoothstep(-.95, -.1, r.y) + .5 * smoothstep(.1, .01, abs(r.x - .6 + .1 * r.y)) + .13 * smoothstep(-1., .4, r.y) + .1 * pow(max(dot(n, normalize(vec3(-.5, .5, .7))), 0.), 2.));
+  c = 1. - exp(-c * 1.35); c *= mix(.3, .88, steep) + .16 * vGlow;
+  /* engraved: height as contour lines, and fine spokes and rings on the flat */
+  float hy = y * 27., wh = max(fwidth(hy), .001), level = rule(hy, wh) * smoothstep(.02, .06, y);
+  float sp = A * 36. / PI, flat_ = (1. - smoothstep(.0, .05, y)) * step(R, .89), lines = rule(sp, fwidth(sp)) * smoothstep(.3, .5, R) + rule(R * 20., fwidth(R * 20.));
+  c = mix(c, c * .4 + .15, clamp(lines, 0., 1.) * .55 * flat_); c += level * (.17 + .62 * vGlow);
+  /* the crest of each hill carries a line of light; the chosen one glows */
+  float cw = max(fwidth(R), .0005), crest = 1. - smoothstep(.6, 2.2, abs(R - ${RIDGE}) / cw); c += crest * smoothstep(.02, .12, y) * mix(.3, 1.4 * pulse, clamp(vGlow, 0., 1.));
+  c += vGlow * (.04 + .75 * smoothstep(.0, .5, y)) * pulse;
+  /* the middle: a dark mirror that brightens with the score */
+  float pool = exp(-R * R * 9.); c += pool * (.05 + .3 * uScore * (1. - uDead)) * (.8 + .2 * sin(uTime * .8));
+  /* the change you just made runs along the ring */
+  float d = apart(A - uWave.x), w = exp(-pow((d - uWave.y * 2.6) * 6., 2.)) * exp(-uWave.y * 1.5) * step(uWave.y, 3.); c += w * ridge(R) * (.35 + 1.2 * y);
+  float g = (R - uRing) * 8.; c += exp(-g * g) * .55;
+  c = mix(c, c * .34 + .1 * rule((sin(A) + cos(A)) * R * 9., fwidth((sin(A) + cos(A)) * R * 9.)), uDead);
+  /* light spills from the rail onto the metal beside it */
+  c += (soft * .3 + bead * .5) * exp(-abs(R - .94) * 16.) * step(R, .9);
+  if (R > .9 && R < .982 && t <= 1.) {
+    float slot = smoothstep(.914, .92, R) * smoothstep(.968, .962, R), mt = t * 50., tick = rule(mt, fwidth(mt)) * smoothstep(.935, .94, R);
+    float lost = step(uScore, t) * step(t, uRaw) * (1. - uDead), hx = A * 26. + R * 70., hatch = rule(hx, fwidth(hx));
+    float inside = .035 + .3 * tick + lost * (.12 + .5 * hatch); inside = mix(inside, 1.12 - .2 * tick, on) + bead * .6;
+    float cut = 0.; for (int i = 1; i < 5; i++) cut = max(cut, 1. - smoothstep(.006, .011, abs(t - uStops[i]) * arc));
+    inside = mix(inside, mix(.75, .05, on), cut); c = mix(c, inside, slot);
+  }
+  o = vec4(INK * min(c, 1.35), 1.);
+}`;
+/* a: which hill, a random number, where along its path it starts, its speed */
+const GRAIN_VS=SHARED+`
+in vec4 a; uniform float uDpr; out float vLit;
+void main() {
+  vec4 l = uL[int(a.x)]; float t = fract(a.z + uTime * a.w), k = t * t * (3. - 2. * t), A = l.x + (a.y - .5) * l.y * 1.1 + k * (.5 + .5 * a.y);
+  float r = mix(${RIDGE}, .1, k), y = ground(A, r) + .015 + .16 * sin(t * PI) * (.4 + fract(a.y * 7.)); vec4 p = lens(turn(vec3(sin(A) * r, y, -cos(A) * r)));
+  vLit = smoothstep(0., .12, t) * smoothstep(1., .72, t) * (.35 + .65 * fract(a.y * 13.)) * uLift * (1. - uDead); gl_Position = vLit < .01 ? vec4(2., 2., 2., 1.) : p;
+  gl_PointSize = uDpr * mix(1.8, 3.4, fract(a.y * 31.)) * clamp(uCam.w / 1100., .7, 1.2);
+}`;
+const GRAIN_FS=SHARED+`in float vLit; out vec4 o; void main() { float d = length(gl_PointCoord * 2. - 1.); o = vec4(INK * (1. - smoothstep(.2, 1., d)) * vLit, 0.); }`;
+
+/* The land behind it, the same as on the portfolio: the size of a complex
+   function as height, with its level curves. One well follows the cursor. */
+const LAND=`#version 300 es
+precision highp float; precision highp int;
+const vec3 INK = vec3(.93, .96, 1.); uniform float uTime; uniform vec2 uZ, uPlace[6];
+void field(vec2 w, out float m, out float arg, out vec2 g) {
+  float up = 1., down = 1.; vec2 c = vec2(1., 0.); g = vec2(0.);
+  for (int i = 0; i < 6; i += 2) {
+    vec2 a = w - uPlace[i], b = w - uPlace[i + 1]; float ra = dot(a, a) + .009, rb = dot(b, b) + .009;
+    up *= ra; down *= rb; g += vec2(a.x, -a.y) / ra - vec2(b.x, -b.y) / rb;
+    vec2 q = vec2(a.x * b.x + a.y * b.y, a.y * b.x - a.x * b.y); c = vec2(c.x * q.x - c.y * q.y, c.x * q.y + c.y * q.x);
+  }
+  m = .5 * log(up / down); arg = atan(c.y, c.x);
+}
+vec3 ripple(vec2 w) { vec2 a = w - uZ; float d = length(a) + 1e-5, p = d * 15. - uTime * 3.4, k = .035 * exp(-d * 1.7), s = sin(p); return vec3(k * s, a / d * k * (15. * cos(p) - 1.7 * s)); }
+`;
+const LAND_VS=LAND+`
+in vec4 a; uniform vec4 uC; uniform float uF; out vec3 vP; out float vD;
+const vec3 CAM = vec3(1.3, 4.3, .2);
+void main() {
+  float d = .7 + 15. * a.y * a.y * (.35 + .65 * a.y), z = CAM.y - d, x = (a.x * 2. - 1.) * (1.2 + 1.45 * d), m, g_; vec2 g, w = vec2(x, -z) * .5; field(w, m, g_, g);
+  float h = (1.5 * m / (1. + .42 * abs(m)) + ripple(w).x) * smoothstep(15., 10., d); vec3 p = vec3(x, h - CAM.x, z - CAM.y); float c = cos(CAM.z), s = sin(CAM.z);
+  p.yz = vec2(p.y * c - p.z * s, p.y * s + p.z * c); vP = vec3(x, h, z); vD = -p.z;
+  gl_Position = vec4((uC.x * 2. / uC.z - 1.) * vD + 2. * uF * p.x / uC.z, (1. - uC.y * 2. / uC.w) * vD + 2. * uF * p.y / uC.w, 1.05 * vD - .8, vD);
+}`;
+const LAND_FS=LAND+`
+in vec3 vP; in float vD; uniform float uDpr, uAlpha; uniform vec4 uC, uText, uDisc; out vec4 o;
+float rule(float x, float w) { return (1. - smoothstep(.5, 1.5, abs(fract(x + .5) - .5) / w)) * smoothstep(.42, .1, w); }
+void main() {
+  vec2 px = vec2(gl_FragCoord.x, uC.w * uDpr - gl_FragCoord.y) / uDpr, w = vec2(vP.x, -vP.z) * .5, dx = dFdx(w), dy = dFdy(w), g; float m, a;
+  vec2 e = max(abs(px - uText.xy) - uText.zw, 0.), q_ = (px - uDisc.xy) / uDisc.zw;
+  float fade = smoothstep(13.5, 4.5, vD) * smoothstep(.75, 1.7, vD) * mix(.12, 1., smoothstep(0., 200., length(e))) * mix(.05, 1., smoothstep(.75, 1.5, length(q_))) * uAlpha;
+  if (fade < .002) { o = vec4(.0118, .0118, .0196, 1.); return; }
+  field(w, m, a, g);
+  vec2 lx = vec2(g.x * dx.x - g.y * dx.y, g.x * dx.y + g.y * dx.x), ly = vec2(g.x * dy.x - g.y * dy.y, g.x * dy.y + g.y * dy.x);
+  float k = 32. / 6.2832, dm = length(vec2(lx.x, ly.x)) * k, da = length(vec2(lx.y, ly.y)) * k, A = a * k, M = m * k;
+  float la = rule(A, da) + .38 * rule(A * 3., da * 3.), lm = rule(M, dm) + .38 * rule(M * 3., dm * 3.);
+  float q = 1. + .42 * abs(m); vec2 up = 1.5 / (q * q) * vec2(g.x, -g.y) + ripple(w).yz; vec3 n = normalize(vec3(-up.x * .5, 1., up.y * .5)), v = normalize(vec3(0., 1.3, 4.3) - vP), r = reflect(-v, n);
+  float tilt = 1. - n.y, metal = tilt * (.42 * max(dot(n, normalize(vec3(-.75, .3, .5))), 0.) + .3 * pow(max(dot(r, normalize(vec3(.6, .5, -.4))), 0.), 8.));
+  float pulse = pow(.5 + .5 * sin(m * 4.5 - uTime * 1.2), 6.), light = metal + la * (.34 + .8 * pulse) + lm * (.24 + .55 * pulse);
+  o = vec4(INK * light * fade + vec3(.0118, .0118, .0196), 1.);
+}`;
+const PLACES=[0.6,0.4, 1.9,1.35, 3.1,0.3, -1.35,1.5, 0.35,3.2, -3.1,1.7];
+
+/* ─── IN METAL (WebGL2) ────────────────────────────────────── */
+function metal(){
+  const gl=canvas.getContext("webgl2",{alpha:lite,antialias:true,premultipliedAlpha:true,powerPreference:"high-performance"}); if(!gl) return null;
+  const program=(vs,fs)=>{
+    const p=gl.createProgram();
+    for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+      const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); gl.attachShader(p,s);
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    }
+    gl.bindAttribLocation(p,0,"a"); gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const found={}; return {p,u:n=>found[n]||=gl.getUniformLocation(p,n)};
+  };
+  const buffer=(kind,data)=>{ const b=gl.createBuffer(); gl.bindBuffer(kind,b); gl.bufferData(kind,data,gl.STATIC_DRAW); return b; };
+  const disc=program(DISC_VS,DISC_FS), grain=program(GRAIN_VS,GRAIN_FS), land=lite?null:program(LAND_VS,LAND_FS);
+  /* the disc: rings of points, closer together where it is steep */
+  const na=lite?252:420, radii=[0,0.1,0.2,0.3,0.4]; for(let i=1,n=lite?28:48;i<=n;i++) radii.push(0.42+0.47*i/n); radii.push(0.893,0.899,0.906,0.94,0.976,0.983,0.99,1);
+  const pts=[], tri=[], grid=(rows,put)=>{ const from=pts.length/4; for(let j=0;j<rows;j++) for(let i=0;i<=na;i++) pts.push(i/na*TAU,...put(j)); for(let j=0;j<rows-1;j++) for(let i=0;i<na;i++){ const q=from+j*(na+1)+i; tri.push(q,q+1,q+na+1,q+1,q+na+2,q+na+1); } };
+  grid(radii.length,j=>[radii[j],0,0]); grid(2,j=>[1,1,j]);
+  const mesh=buffer(gl.ARRAY_BUFFER,new Float32Array(pts)), index=buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(tri)), dust=gl.createBuffer(); let count=0, dpr=1, hills, ground, landIndex, landSize=0;
+  if(land){ const n=150, p=[], t=[]; for(let j=0;j<=n;j++) for(let i=0;i<=n;i++) p.push(i/n,j/n,0,0); for(let j=0;j<n;j++) for(let i=0;i<n;i++){ const q=j*(n+1)+i; t.push(q,q+1,q+n+1,q+1,q+n+2,q+n+1); } ground=buffer(gl.ARRAY_BUFFER,new Float32Array(p)); landIndex=buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(t)); landSize=t.length; }
+  const common=P=>{ gl.useProgram(P.p); gl.uniform4fv(P.u("uL[0]"),hills); gl.uniform1i(P.u("uN"),names); gl.uniform4f(P.u("uCam"),cam.yaw,cam.pitch,cam.dist,cam.F); gl.uniform4f(P.u("uView"),cam.x,cam.y,cam.W,cam.H); gl.uniform1f(P.u("uTime"),clock%3600); gl.uniform1f(P.u("uLift"),now.lift); gl.uniform1f(P.u("uDead"),now.dead); };
+  return {
+    kind:"gl",
+    size(cap){ dpr=Math.min(devicePixelRatio||1,cap); canvas.width=Math.round(cam.W*dpr); canvas.height=Math.round(cam.H*dpr); },
+    dust(data){ count=data.length/4; gl.bindBuffer(gl.ARRAY_BUFFER,dust); gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW); },
+    draw(){
+      hills=new Float32Array(MOST*4); for(let i=0;i<names;i++) hills.set([at[i],half[i],now.h[i],now.glow[i]],i*4);
+      gl.viewport(0,0,canvas.width,canvas.height); gl.clearColor(0.0118,0.0118,0.0196,lite?0:1); if(lite) gl.clearColor(0,0,0,0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.enableVertexAttribArray(0);
+      if(land){
+        const u=land.u, spots=new Float32Array(PLACES); spots[0]=pointer.zx; spots[1]=pointer.zy; for(let i=1;i<6;i++){ const b=i*2+clock*(i%3?-0.036:0.05)*5; spots[i*2]+=0.12*Math.cos(b); spots[i*2+1]+=0.12*Math.sin(b); }
+        gl.useProgram(land.p); gl.uniform1f(u("uTime"),clock%3600); gl.uniform2f(u("uZ"),spots[0],spots[1]); gl.uniform2fv(u("uPlace[0]"),spots); gl.uniform4f(u("uC"),cam.x-pointer.x*14,cam.H*0.3,cam.W,cam.H); gl.uniform1f(u("uF"),cam.H*0.95); gl.uniform1f(u("uDpr"),dpr); gl.uniform1f(u("uAlpha"),0.6*now.lift); gl.uniform4f(u("uText"),...words); gl.uniform4f(u("uDisc"),cam.x,cam.y,cam.R,cam.R*0.78);
+        gl.bindBuffer(gl.ARRAY_BUFFER,ground); gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,landIndex); gl.drawElements(gl.TRIANGLES,landSize,gl.UNSIGNED_INT,0); gl.clear(gl.DEPTH_BUFFER_BIT);
+      }
+      common(disc); const u=disc.u, age=clock-sweep.since; gl.uniform1f(u("uScore"),now.score); gl.uniform1f(u("uRaw"),now.raw); gl.uniform1f(u("uRing"),age<1.2?mix(-0.2,1.3,age/1.2):9); gl.uniform2f(u("uWave"),wave.at,Math.min(clock-wave.since,9)); gl.uniform1fv(u("uStops[0]"),new Float32Array(stops));
+      gl.uniform2f(u("uLook"),cam.yaw*0.6+pointer.x*0.35+0.1*Math.sin(clock*0.5),0.05*Math.sin(clock*0.37)+pointer.y*0.08);
+      gl.bindBuffer(gl.ARRAY_BUFFER,mesh); gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,index); gl.drawElements(gl.TRIANGLES,tri.length,gl.UNSIGNED_INT,0);
+      if(!count) return;
+      common(grain); gl.uniform1f(grain.u("uDpr"),dpr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE); gl.depthMask(false);
+      gl.bindBuffer(gl.ARRAY_BUFFER,dust); gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0); gl.drawArrays(gl.POINTS,0,count);
+    }
+  };
+}
+
+/* ─── THE SAME CROWN IN LINES ──────────────────────────────── */
+function paper(){
+  const g=canvas.getContext("2d"); let dpr=1;
+  const line=pts=>{ g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); };
+  const ring=(r,y,from,to,n=90)=>Array.from({length:n+1},(_,i)=>{ const a=from+(to-from)*i/n; return project(Math.sin(a)*r,y,-Math.cos(a)*r); });
+  function rail(from,to){   /* one half of the rail, in short pieces, so that each can have its own light */
+    for(let i=0,n=96;i<n;i++){
+      const a=from+(to-from)*i/n, b=from+(to-from)*(i+1)/n, t=(((a+b)/2-START)%TAU+TAU)%TAU/SWEEP; if(t>1) continue;
+      const on=t<=now.score&&now.dead<0.5, lost=!on&&t<=now.raw&&now.dead<0.5, near=stops.some((s,k)=>k&&Math.abs(s-t)<0.006);
+      line(ring(0.94,0.034,a,b,3)); g.lineWidth=cam.R*0.036; g.strokeStyle=near?"#030305":on?"#f6f8ff":lost?(i%2?"rgba(255,255,255,.4)":"rgba(255,255,255,.1)"):(i%2?"rgba(255,255,255,.2)":"rgba(255,255,255,.07)"); g.stroke();
+    }
+  }
+  return {
+    kind:"2d", dust(){},
+    size(cap){ dpr=Math.min(devicePixelRatio||1,cap); canvas.width=Math.round(cam.W*dpr); canvas.height=Math.round(cam.H*dpr); },
+    draw(){
+      g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,cam.W,cam.H); g.lineJoin="round";
+      const glow=g.createRadialGradient(cam.x,cam.y,0,cam.x,cam.y,cam.R*1.7); glow.addColorStop(0,"rgba(255,255,255,.1)"); glow.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=glow; g.fillRect(0,0,cam.W,cam.H);
+      /* the slab */
+      const top=ring(1,0,0,TAU,140), low=ring(1,-DEEP,Math.PI/2,Math.PI*1.5,90); line(ring(1,0,Math.PI/2,Math.PI*1.5,90).concat(low.reverse())); g.closePath(); const side=g.createLinearGradient(cam.x-cam.R,0,cam.x+cam.R,0); ["#0b0b0f","#3b3d47","#15161b","#24262d","#08080b"].forEach((c,i)=>side.addColorStop(i/4,c)); g.fillStyle=side; g.fill();
+      line(top); g.closePath(); const face=g.createLinearGradient(0,cam.y-cam.R*0.6,0,cam.y+cam.R*0.7); face.addColorStop(0,"#0a0b0f"); face.addColorStop(1,"#1d1e25"); g.fillStyle=face; g.fill(); g.strokeStyle="rgba(255,255,255,.5)"; g.lineWidth=1; g.stroke();
+      [0.15,0.3,0.42].forEach(r=>{ line(ring(r,0,0,TAU)); g.strokeStyle="rgba(255,255,255,.09)"; g.stroke(); });
+      rail(-Math.PI/2,Math.PI/2);
+      /* slices from the back to the front: each one hides what stands behind it */
+      const n=74, m=132;
+      for(let j=1;j<n;j++){
+        const z0=j/n*2-1, z=z0*0.888, X=Math.sqrt(Math.max(0,0.888*0.888-z*z)); if(X<0.03) continue;
+        const crest=[], foot=[], shade=g.createLinearGradient(project(-X,0,z)[0],0,project(X,0,z)[0],0); let tall=0;
+        for(let k=0;k<=m;k++){
+          const x=(k/m*2-1)*X, a=Math.atan2(x,-z), r=Math.hypot(x,z), h=height(a,r); tall=Math.max(tall,h);
+          let light=0; for(let i=0;i<names;i++) light+=now.glow[i]*bump(i,a); light*=ridge(r);
+          crest.push(project(x,h,z)); foot.push(project(x,0,z)); if(k%3===0) shade.addColorStop(k/m,`rgba(255,255,255,${clamp(0.07+1.25*h+0.7*light*(h>0.01),0,1).toFixed(3)})`);
+        }
+        if(tall>0.004){ line(crest.concat(foot.reverse())); g.closePath(); const f=g.createLinearGradient(0,project(0,tall,z)[1],0,project(0,0,z)[1]); f.addColorStop(0,"#1b1c23"); f.addColorStop(1,"#060609"); g.fillStyle=f; g.fill(); }
+        line(crest); g.strokeStyle=shade; g.lineWidth=1.15; g.stroke();
+      }
+      rail(Math.PI/2,Math.PI*1.5);
+    }
+  };
+}
+
+/* ─── NAMES OVER THE HILLS ─────────────────────────────────── */
+let box=[], room=[0,0];
+/* names that would cover each other are eased apart, and none leaves the picture */
+function label(){
+  if(!tags.length) return; const B=crown.getBoundingClientRect(), C=canvas.getBoundingClientRect(), dx=C.left-B.left, dy=C.top-B.top;
+  const P=tags.map((el,i)=>{
+    const s=Math.sin(at[i]), c=-Math.cos(at[i]), h=now.h[i]*HIGH*now.lift*(1-0.9*now.dead), top=project(s*RIDGE,h,c*RIDGE), foot=project(s*1.07,0,c*1.07), [w,t]=box[i]||[80,40];
+    const yaw=at[i]-cam.yaw, x=Math.sin(yaw), z=-Math.cos(yaw), back=ease(clamp((0.25-z)/0.7)), y=mix(foot[1],Math.min(foot[1],top[1]-12),back), px=mix(foot[0],mix(top[0],foot[0],Math.abs(x)),back);
+    return [px+dx+w*0.5*clamp(x*1.5,-1,1), y+dy+t*mix(-0.3*back,0.5,ease(clamp((z-0.25)/0.3))), w, t];
+  });
+  const keep=p=>{ p[0]=clamp(p[0],p[2]/2-8,room[0]-p[2]/2+8); p[1]=clamp(p[1],p[3]/2-10,room[1]-p[3]/2+6); };
+  for(let r=0;r<10;r++){
+    for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){
+      const a=P[i], b=P[j], ox=(a[2]+b[2])/2-4-Math.abs(a[0]-b[0]), oy=(a[3]+b[3])/2-3-Math.abs(a[1]-b[1]); if(ox<=0||oy<=0) continue;
+      const u=ox*oy/(ox+oy)*0.55, sx=a[0]<b[0]?-1:1, sy=a[1]<b[1]?-1:1, m=ox/(ox+oy);
+      a[0]+=sx*u*(1-m); b[0]-=sx*u*(1-m); a[1]+=sy*u*m; b[1]-=sy*u*m;
+    }
+    P.forEach(keep);
+  }
+  tags.forEach((el,i)=>{ el.style.transform=`translate(${P[i][0].toFixed(1)}px,${P[i][1].toFixed(1)}px) translate(-50%,-50%)`; });
+}
+
+/* ─── RUN ──────────────────────────────────────────────────── */
+const pointer={x:0,y:0,tx:0,ty:0,zx:0.6,zy:0.4,sx:0.6,sy:0.4}; let words=[0,0,0,0], last=0, seen=true, cap=2, slow=0, ticks=0, push_=0, sway=0, held=false, lost=false, quiet=0;
+function measure(){
+  frame(); const C=canvas.getBoundingClientRect(), T=document.querySelector(".stage header"); if(T){ const r=T.getBoundingClientRect(); words=[r.left-C.left+r.width/2,r.top-C.top+r.height/2,r.width*0.46,r.height*0.42]; }
+  view.size(cap); dirty=true;
+}
+function step(dt){
+  const k=still?1:1-Math.pow(0.0025,dt), near=(a,b)=>Math.abs(b-a)<0.0004?b:a+(b-a)*k; let moving=false;
+  const go=(o,key,to)=>{ const v=near(o[key],to); if(v!==o[key]){ o[key]=v; moving=true; } };
+  for(let i=0;i<names;i++){ go(now.h,i,want.h[i]); go(now.glow,i,Math.max(want.glow[i],i===over?0.45:0)); }
+  go(now,"score",want.score); go(now,"raw",want.raw); go(now,"dead",want.dead);
+  if(now.lift<1){ now.lift=still?1:Math.min(1,now.lift+dt/1.3); moving=true; }
+  return moving;
+}
+function tick(t){
+  if(canvas.isConnected===false) return; requestAnimationFrame(tick); if(lost||!view) return;
+  if(document.hidden||!seen){ last=0; return; }
+  if(lite&&last&&t-last<30) return;
+  const dt=last?Math.min((t-last)/1000,0.1):0.016; last=t; clock+=still?0:dt;
+  pointer.x+=(pointer.tx-pointer.x)*(1-Math.pow(0.02,dt)); pointer.y+=(pointer.ty-pointer.y)*(1-Math.pow(0.02,dt)); pointer.zx+=(pointer.sx-pointer.zx)*(1-Math.pow(0.05,dt)); pointer.zy+=(pointer.sy-pointer.zy)*(1-Math.pow(0.05,dt));
+  const moving=step(dt); if(!held) push_*=Math.pow(0.35,dt); sway+=(push_-sway)*(1-Math.pow(0.0004,dt));
+  const rise=1-ease(now.lift); cam.yaw=sway+(still?0:0.07*Math.sin(clock*0.4)+pointer.x*0.06)-rise*0.9; cam.pitch=cam.base+(still?0:0.018*Math.sin(clock*0.31)+pointer.y*0.02)+rise*0.35;
+  /* the drawn crown costs more, so it is drawn only while something moves */
+  if(view.kind==="2d"&&!moving&&!dirty&&!held&&Math.abs(push_-sway)<0.001){ quiet+=dt; if(quiet>0.1&&quiet<4) return; quiet=0; } else quiet=0;
+  if(still&&!moving&&!dirty&&!held) return; dirty=false;
+  view.draw(); label();
+  if(view.kind==="2d") return; slow+=dt; if(++ticks<50) return;
+  if(slow/ticks>0.03&&cap>1&&!lite){ cap=cap>1.5?1.5:1; view.size(cap); } slow=ticks=0;
+}
+function start(options){
+  ({host,crown,onPick}=options); canvas=document.createElement("canvas"); canvas.setAttribute("aria-hidden","true"); host.append(canvas);
+  try{ view=metal(); }catch(e){ console.warn("The crown is drawn in lines:",e); const c=canvas.cloneNode(); canvas.replaceWith(c); canvas=c; }
+  if(!view) view=paper(); document.documentElement.classList.add(view.kind==="gl"?"gl":"no-gl",lite?"lite":"wide");
+  canvas.addEventListener("webglcontextlost",e=>{ e.preventDefault(); lost=true; });
+  canvas.addEventListener("webglcontextrestored",()=>{ try{ view=metal(); lost=false; if(grains) view.dust(grains); measure(); }catch(e){ console.warn("The crown is off:",e); } });
+  new ResizeObserver(measure).observe(crown); new ResizeObserver(measure).observe(canvas);
+  new IntersectionObserver(e=>{ seen=e[0].isIntersecting; }).observe(crown);
+  /* the mouse tilts the light a little; a drag turns the crown; a click picks a hill */
+  addEventListener("pointermove",e=>{ if(e.pointerType!=="mouse") return; pointer.tx=e.clientX/innerWidth*2-1; pointer.ty=e.clientY/innerHeight*2-1; pointer.sx=(e.clientX/innerWidth-0.32)*4.4; pointer.sy=1.6-e.clientY/innerHeight*1.9; },{passive:true});
+  const spot=e=>{ const C=canvas.getBoundingClientRect(); return nearest(e.clientX-C.left,e.clientY-C.top); }; let from=null;
+  crown.addEventListener("pointerdown",e=>{ from=[e.clientX,push_,e.clientX,e.clientY]; },{passive:true});
+  addEventListener("pointermove",e=>{ if(!from){ return; } const by=e.clientX-from[0]; if(!held&&Math.abs(by)>(e.pointerType==="mouse"?4:12)) held=true; if(held){ push_=clamp(from[1]+by/cam.R*0.9,-1.4,1.4); dirty=true; } },{passive:true});
+  crown.addEventListener("pointermove",e=>{ if(from||e.pointerType!=="mouse") return; const i=spot(e); if(i!==over){ over=i; crown.style.cursor=i<0?"":"pointer"; tags.forEach((el,k)=>el.classList.toggle("over",k===i)); } },{passive:true});
+  crown.addEventListener("pointerleave",()=>{ over=-1; tags.forEach(el=>el.classList.remove("over")); });
+  addEventListener("pointerup",e=>{ if(from&&!held&&Math.hypot(e.clientX-from[2],e.clientY-from[3])<8&&crown.contains(e.target)&&!e.target.closest("button")){ const i=spot(e); if(i>=0) onPick(i); } from=null; held=false; });
+  addEventListener("pointercancel",()=>{ from=null; held=false; });
+  measure(); document.fonts?.ready.then(measure); requestAnimationFrame(tick);
+}
+/* the hills of a model: how wide each one is follows from what it counts for */
+function shape(weights,marks,labels){
+  names=weights.length; stops=marks; tags=labels; const all=weights.reduce((a,b)=>a+b,0), part=weights.map(w=>0.42/names+0.58*w/all); let a=-part[0]*TAU/2;
+  at=[]; half=[]; part.forEach(p=>{ at.push(a+p*TAU/2); half.push(p*TAU/2*1.12); a+=p*TAU; });
+  now.h=weights.map(()=>0); now.glow=weights.map(()=>0); want.h=weights.map(()=>0); want.glow=weights.map(()=>0); now.lift=0; dirty=true;
+}
+function show(v){
+  want.h=v.h.map(x=>Number.isFinite(x)?clamp(x,0.02,1.08):0.02); want.score=clamp(v.score||0,0,1); want.raw=clamp(v.raw||0,0,1); want.dead=v.dead?1:0; dirty=true;
+  /* grains: a few for everyone, the rest by the points each factor adds */
+  const total=v.add.reduce((a,b)=>a+Math.max(0,b||0),0)||1, data=[]; v.add.slice(0,names).forEach((p,i)=>{ const n=Math.round((lite?150:420)*Math.max(0,p||0)/total); for(let k=0;k<n;k++) data.push(i,hash(i*97+k*3.1),hash(i*31+k*7.7),0.1+0.08*hash(k*5.3+i)); });
+  grains=new Float32Array(data); view.dust(grains); if(still) requestAnimationFrame(()=>{ dirty=true; });
+}
+const hash=n=>{ const s=Math.sin(n*12.9898+4.1)*43758.5453; return s-Math.floor(s); };
+return { still, lite, start, shape, show,
+  pick(i){ picked=i; want.glow=want.glow.map((_,k)=>k===i?1:0); dirty=true; },
+  pulse(i){ wave.at=at[i]; wave.since=clock; dirty=true; }, sweep(){ sweep.since=clock; dirty=true; }, get kind(){ return view?.kind; } };
+})();
+</script>
+<script>
+/* ============================================================
+   THE SCREEN
+   The same for all four tools. MODEL says what to show and does the math.
+   ============================================================ */
+const App={
+  site:"https://mantavyamaan.github.io/", code:"https://github.com/mantavyamaan/",
+  tools:[["lead","Lead","Lead_Score/lead-score-console.html","Is this deal worth chasing?"],["employee","Employee","Employee_Score/employee-score-console.html","How well is someone really performing?"],
+         ["project","Project","Project_Score/project-score-console.html","Should we take this project on?"],["growth","Growth","Growth_Model/growth-model-console.html","Is someone growing, month after month?"]],
+  link:([,,path])=>App.site+path,
+  save(name,text){ const a=document.createElement("a"), url=URL.createObjectURL(new Blob([text],{type:"application/json"})); a.href=url; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); return true; }
+};
+function mount(MODEL){
+"use strict";
+const $=(q,el=document)=>el.querySelector(q), all=(q,el=document)=>[...el.querySelectorAll(q)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ok=Number.isFinite;
+const num=(v,d=MODEL.places)=>ok(v)?v.toFixed(d):"–", signed=(v,d=MODEL.places)=>ok(v)?(v<0?"−":"+")+Math.abs(v).toFixed(d):"–";
+const rupees=v=>ok(v)?"₹"+Math.round(v).toLocaleString("en-IN"):"";
+const icon={
+  tick:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>', cross:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11m0-11l-11 11"/></svg>',
+  open:'<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>', back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>',
+  random:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c5 0 5.500 10 10.500 10H21m-3-3l3 3-3 3M3 17h3.500c1.700 0 2.900-1.100 3.900-2.600M13.500 9.600C14.500 8.100 15.500 7 17 7h4m-3-3l3 3-3 3"/></svg>', reset:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.600 10A8 8 0 1 1 4 13"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M5.500 15H5a1.500 1.500 0 0 1-1.500-1.500V5A1.500 1.500 0 0 1 5 3.500h8.500A1.500 1.500 0 0 1 15 5v.5"/></svg>',
+  save:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/></svg>', load:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.500 8.500L12 4l4.500 4.500M5 19.500h14"/></svg>'
+};
+const count=["no","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen"], many=n=>count[n]??n;
+const grade=x=>!ok(x)?"":x<0.4?"low":x<0.6?"fair":x<0.8?"good":"excellent";
+const metal=(tag,text,more="")=>`<${tag} class="metal" data-t="${esc(text)}" ${more}>${esc(text)}</${tag}>`;
+const factors=()=>MODEL.factors, hills=()=>factors().filter(f=>!f.extra), max=MODEL.max;
+
+/* ─── ONE INPUT ────────────────────────────────────────────── */
+/* the kinds of input, whatever the model calls them */
+function kind(f){
+  if(!Array.isArray(f)) return {key:f.key,label:f.label,hint:"",type:"count",step:1,pts:f.pts,neg:f.neg,cap:f.cap};
+  const [key,label,hint,type]=f, base={key,label,hint};
+  if(type==="range01"||type==="r") return {...base,type:"slide",min:0,max:1};
+  if(type==="range11") return {...base,type:"slide",min:-1,max:1};
+  if(type==="toggle") return {...base,type:"switch"};
+  if(type==="money") return {...base,type:"money",step:1000};
+  return {...base,type:"count",step:MODEL.steps?.[key]??(type==="f"?0.5:type==="n"&&MODEL.id==="project"?10:1),whole:type==="i"};
+}
+function field(i,f){
+  const k=kind(f), id=`i${i}-${k.key}`, at=`data-i="${i}" data-key="${k.key}"`, hint=k.hint?`<small>${esc(k.hint)}</small>`:"";
+  if(k.type==="slide") return `<div class="field slide"><label for="${id}">${esc(k.label)}</label><output for="${id}"></output><input type="range" id="${id}" ${at} min="${k.min}" max="${k.max}" step="0.01">${hint}</div>`;
+  if(k.type==="switch") return `<div class="field"><span class="name" id="${id}-n">${esc(k.label)}</span><button type="button" class="switch" role="switch" id="${id}" aria-labelledby="${id}-n" ${at}><i></i><span></span></button>${hint}</div>`;
+  const worth=k.pts?`<output class="worth">${k.neg?"−":"+"}${k.pts} each</output>`:k.type==="money"?`<output class="worth" for="${id}" data-money></output>`:"";
+  const cap=k.cap?`<small class="cap">Counts up to ${k.cap}. <b>The rest adds nothing.</b></small>`:"";
+  return `<div class="field${k.neg?" neg":""}"><label for="${id}">${esc(k.label)}</label>${worth}<div class="step"><button type="button" data-by="-${k.step}" tabindex="-1" aria-hidden="true">−</button><input type="number" inputmode="decimal" id="${id}" ${at} step="any"${k.pts?' min="0"':""}><button type="button" data-by="${k.step}" tabindex="-1" aria-hidden="true">+</button></div>${hint}${cap}</div>`;
+}
+
+/* ─── THE PAGE ─────────────────────────────────────────────── */
+const rows=()=>factors().map((f,i)=>`
+  <article class="row foil" id="f${i}">
+    <h3><button type="button" class="head" aria-expanded="false" aria-controls="f${i}-in">
+      <span class="who"><b>${esc(f.name)}</b><small>${esc(f.ask)}</small></span>
+      <span class="adds"><b data-add></b><small data-own></small></span>${icon.open}
+      <span class="rod" aria-hidden="true"><i></i></span>
+    </button></h3>
+    <div class="fold" id="f${i}-in"><div>
+      ${groups(f,i)}
+      ${MODEL.formula==="points"||!MODEL.read().working?"":`<details class="working"><summary>Show the working</summary><dl></dl></details>`}
+    </div></div>
+  </article>`).join("");
+function groups(f,i){
+  const plus=f.fields.filter(x=>!x.neg), minus=f.fields.filter(x=>x.neg);
+  return (MODEL.points&&minus.length?`<p class="group">Adds points</p>`:"")+`<div class="fields">${plus.map(x=>field(i,x)).join("")}</div>`+(minus.length?`<p class="group">Takes points off</p><div class="fields">${minus.map(x=>field(i,x)).join("")}</div>`:"");
+}
+const tabs=[["factors",MODEL.points?"Points":"Factors",factors().length]].concat(MODEL.rules.length?[["rules","Hard rules",MODEL.rules.length]]:[],MODEL.risks.length?[["risks","Risk factors",MODEL.risks.length]]:[],MODEL.months?[["months","Months",""]]:[]);
+const acts=[["random","Randomize","Fill in random answers"],["reset","Reset","Back to the sample"],["copy","Copy","Copy a summary"]].concat(MODEL.save?[["save","Export","Save your answers as a file"],["load","Import","Open a file you saved"]]:[]);
+const app=document.createElement("div"); app.id="app";
+app.innerHTML=`
+<a class="skip" href="#inputs">Skip to the inputs</a>
+<nav class="nav" aria-label="Main"><div class="wrap">
+  <a class="brand" href="${App.site}#scoring" aria-label="Back to Mantavya Maan's portfolio">${icon.back}<span aria-hidden="true">MM</span><b>Portfolio</b></a>
+  <div class="tools">${App.tools.map(t=>`<a href="${App.link(t)}"${t[0]===MODEL.id?' aria-current="page"':""}>${t[1]}</a>`).join("")}</div>
+  <a class="repo" href="${App.code}${MODEL.repo}" target="_blank" rel="noopener">View the code</a>
+</div></nav>
+<div class="mini" id="mini" aria-hidden="true"><b></b><span></span><i><u></u></i></div>
+<main id="main">
+  <div class="bench">
+    <div class="scene" id="scene"></div>
+    <div class="wrap cols">
+      <section class="stage" aria-label="Result">
+        <header><p class="kind">${esc(MODEL.kind)}</p>${metal("h1",MODEL.ask)}<p class="verdict" id="verdict"></p></header>
+        <div class="crown" id="crown">
+          <div class="tags" aria-hidden="true">${hills().map((f,i)=>`<button type="button" tabindex="-1" data-pick="${i}"><b>${esc(f.name)}</b><i></i></button>`).join("")}</div>
+          <div class="score"><span class="delta" id="delta"></span><b class="metal" id="score" data-t="0">0</b><span class="of">${MODEL.points?"points this month":"out of "+max}</span></div>
+        </div>
+        <p class="legend">${MODEL.points?"Each hill is one area, taller with more points. The light around them is the month's total.":"Each hill is a factor: taller is a better answer, wider counts for more. The light around them is the score."}</p>
+        <div class="meter" id="meter" role="img"><div class="lane">${MODEL.stops.slice(1).map(s=>`<s style="left:${s/max*100}%"></s>`).join("")}<i class="lost"></i><i class="fill"></i><i class="pin"></i></div>
+          <div class="names">${MODEL.bands.map((b,i)=>`<span style="left:${MODEL.stops[i]/max*100}%;width:${((MODEL.stops[i+1]??max)-MODEL.stops[i])/max*100}%"><b>${b}</b><i>${MODEL.stops[i]}</i></span>`).join("")}</div></div>
+        <div class="notes" id="notes"></div>
+      </section>
+      <section class="panel" id="inputs" aria-label="Inputs">
+        <div class="bar foil">
+          <div class="seg" role="tablist" aria-label="What to change" style="--n:${tabs.length}">${tabs.map(([id,name,n],i)=>`<button type="button" role="tab" id="t-${id}" aria-controls="p-${id}" aria-selected="${!i}"${i?' tabindex="-1"':""}>${name}${n?` <i>${n}</i>`:""}</button>`).join("")}</div>
+          <div class="acts">${acts.map(([id,name,title])=>`<button type="button" data-act="${id}" title="${title}">${icon[id]}<span>${name}</span></button>`).join("")}</div>
+          <input type="file" id="file" accept="application/json,.json" hidden>
+        </div>
+        ${MODEL.who?`<div class="person foil"><div><label for="who">Employee</label><input type="text" id="who" autocomplete="off"></div><div><label for="role">Role</label><span class="pick"><select id="role">${MODEL.who.roles.map(([id,n])=>`<option value="${id}">${n}</option>`).join("")}</select>${icon.open}</span></div><div><label for="before">Points so far</label><input type="number" id="before" step="any" inputmode="numeric"></div></div>`:""}
+        <div role="tabpanel" id="p-factors" aria-labelledby="t-factors" class="rows">${rows()}</div>
+        ${MODEL.rules.length?`<div role="tabpanel" id="p-rules" aria-labelledby="t-rules" hidden><p class="lead">These are yes-or-no rules. If one fails, the score is zero, whatever the rest says.</p><div class="rules">${MODEL.rules.map(([n,t],i)=>`<button type="button" class="rule" role="switch" data-rule="${i}"><span class="lamp"></span><b>${esc(n)}</b><em></em><small>${esc(t)}</small></button>`).join("")}</div></div>`:""}
+        ${MODEL.risks.length?`<div role="tabpanel" id="p-risks" aria-labelledby="t-risks" hidden><p class="lead">Each of these can only shrink the score. 1.00 takes nothing off.</p><div class="risks foil">${MODEL.risks.map((r,i)=>`<div class="risk"><b id="r${i}-n">${esc(r.name)}</b><em></em><small>${esc(r.text)}</small>${r.options?`<div class="seg" role="radiogroup" aria-labelledby="r${i}-n" style="--n:${r.options.length}">${r.options.map(o=>`<button type="button" role="radio" data-risk="${i}" data-v="${o}">${o.toFixed(2)}</button>`).join("")}</div>`:`<input type="range" aria-labelledby="r${i}-n" data-risk="${i}" min="${r.min}" max="${r.max}" step="${r.step}">`}</div>`).join("")}</div></div>`:""}
+        ${MODEL.months?`<div role="tabpanel" id="p-months" aria-labelledby="t-months" hidden><div class="months foil"><h3>${metal("span","Close this month")}</h3><p>The points of this month join the total, and a new month starts from zero.</p><button type="button" class="btn solid" data-act="close">Close the month</button></div><div class="past foil" id="past"></div></div>`:""}
+      </section>
+    </div>
+  </div>
+  ${below()}
+</main>
+<footer><div class="wrap">
+  <div><a class="brand" href="${App.site}#scoring"><span aria-hidden="true">MM</span><b>Mantavya Maan</b></a><p>Everything runs in your browser. Nothing you type leaves it.</p></div>
+  <nav aria-label="Other tools">${App.tools.filter(t=>t[0]!==MODEL.id).map(t=>`<a href="${App.link(t)}"><b>${t[1]} score</b><span>${t[3]}</span></a>`).join("")}</nav>
+</div></footer>
+<p class="sr" id="say" aria-live="polite"></p><div class="toast" id="toast" role="status"></div>`;
+document.body.append(app);
+
+/* ─── BELOW THE BENCH: HOW IT IS BUILT ─────────────────────── */
+function below(){
+  const n=hills().length, math={
+    choquet:'<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><mfrac><mrow><msub><mi>C</mi><mi>μ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac></math>',
+    sum:`<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>${n}</mn></munderover><msub><mi>w</mi><mi>i</mi></msub><msub><mi>X</mi><mi>i</mi></msub></math>`,
+    points:'<math display="block"><msub><mi>E</mi><mi>t</mi></msub><mo>=</mo><msub><mi>E</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>8</mn></munderover><msub><mi>P</mi><mi>i</mi></msub><mo>+</mo><mi>R</mi><mo>−</mo><mi>D</mi></math>'}[MODEL.formula];
+  const says={
+    choquet:"<b>G</b> is 1 while every hard rule passes, and 0 if one fails. <b>M</b> multiplies the risk factors. <b>C</b> is the Choquet integral, an average that also counts how factors strengthen or repeat each other. It is divided by the best value it could have.",
+    sum:"<b>G</b> multiplies the yes-or-no rules, so one failure means zero. <b>M</b> multiplies the risk factors. The sum weighs each factor <b>X</b> by its importance <b>w</b>.",
+    points:"Each month <b>t</b> starts from the last total, adds the points <b>P</b> from eight areas and any recognition <b>R</b>, and takes off deductions <b>D</b>."}[MODEL.formula];
+  const cards={
+    bayes:["A long record counts for more","Nine good results out of ten say less than ninety out of a hundred. So a share is scored by its careful lower end, the 5% point of its Bayesian range.",
+      '<path class="faint" d="M10 108H270"/><path class="soft" d="M20 107C70 104 90 44 150 44S226 104 262 107"/><path class="hard" d="M128 107C166 106 172 16 192 16S216 106 246 107"/><path class="dash" d="M62 108V74M160 108V60"/><text x="62" y="124">few results</text><text x="170" y="124">many</text>'],
+    fade:["Old news fades","The longer ago something was, or the more it is late, the less it adds. It falls quickly at first, then slowly.",
+      '<path class="faint" d="M20 108H270M20 108V12"/><path class="hard" d="M20 18C60 70 110 96 268 103"/><g class="dots"><circle cx="20" cy="18" r="5"/><circle cx="62" cy="62" r="4"/><circle cx="118" cy="87" r="3"/><circle cx="196" cy="99" r="2.300"/></g><text x="38" y="124">today</text><text x="236" y="124">long ago</text>'],
+    robust:["One odd answer can't take over","Inside a factor, an answer far away from the others is given less weight, so a single outlier can't drag the result with it.",
+      '<path class="faint" d="M14 84H266"/><g class="dots"><circle cx="168" cy="84" r="6"/><circle cx="186" cy="84" r="6"/><circle cx="204" cy="84" r="6"/><circle cx="220" cy="84" r="6"/></g><circle class="ring" cx="44" cy="84" r="6"/><path class="dash" d="M54 84H150"/><path class="hard" d="M190 70V34"/><text x="190" y="24">result</text><text x="44" y="112">outlier</text>'],
+    together:["Some factors work as a team",MODEL.pairs?`${MODEL.pairs.plus[0]} and ${MODEL.pairs.plus[1]} are worth more together than apart. ${MODEL.pairs.minus[0]} and ${MODEL.pairs.minus[1]} partly say the same thing, so together they count a little less.`:"",
+      '<g class="soft"><circle cx="92" cy="62" r="40"/><circle cx="140" cy="62" r="40"/></g><path class="fill" d="M116 30A40 40 0 0 1 116 94A40 40 0 0 1 116 30Z"/><path class="hard" d="M196 62H224M210 48V76"/><text x="116" y="124">strong together</text><circle class="ring" cx="246" cy="62" r="12"/>'],
+    enough:["More helps, up to a point","The fifth meeting adds less than the first. Counts stop adding once there are enough of them.",
+      '<path class="faint" d="M20 108H270M20 108V12"/><path class="hard" d="M20 106C44 40 84 26 140 22H268"/><path class="dash" d="M140 22V108"/><text x="140" y="124">enough</text>'],
+    logistic:["The middle matters most","Where a small change could tip the balance, the curve is steep. At both ends it is nearly flat, so extremes don't run away.",
+      '<path class="faint" d="M20 108H270M20 108V12"/><path class="hard" d="M20 104C110 102 120 90 145 62S180 20 268 18"/><path class="dash" d="M145 62V108"/><text x="145" y="124">tipping point</text>'],
+    weights:["Every factor has its weight","Scope counts for 11% and Source for 3%. All fourteen weights add up to exactly one.",
+      '<g class="bars">'+(MODEL.id==="project"?hills().map((f,i)=>`<rect x="${20+i*18}" y="${108-f.weight*820}" width="11" height="${f.weight*820}" rx="2"/>`).join(""):"")+'</g><path class="faint" d="M14 108H270"/><text x="142" y="124">fourteen weights</text>'],
+    guard:i=>[MODEL.guards[i][0],MODEL.guards[i][1],[
+      '<path class="faint" d="M20 108H270M20 108V12"/><path class="hard" d="M20 106L140 34H268"/><path class="dash" d="M140 34V108"/><text x="140" y="124">limit</text>',
+      '<rect class="ring" x="92" y="20" width="96" height="84" rx="10"/><path class="faint" d="M110 44H170M110 60H170"/><path class="hard" d="M118 82L132 94L162 70"/>',
+      '<g class="soft"><rect x="40" y="34" width="86" height="58" rx="10"/><rect x="160" y="34" width="86" height="58" rx="10"/></g><g class="dots"><circle cx="83" cy="63" r="8"/></g><path class="dash" d="M190 50L216 76M216 50L190 76"/>',
+      '<path class="faint" d="M20 62H270"/><g class="bars"><rect x="40" y="58" width="12" height="4"/><rect x="74" y="57" width="12" height="5"/><rect x="108" y="59" width="12" height="3"/></g><path class="hard" d="M190 62V104M180 94L190 104L200 94"/><text x="80" y="88">small slips</text><text x="190" y="124">serious problem</text>'][i]]
+  };
+  const list=MODEL.methods?MODEL.methods.map(m=>cards[m]):MODEL.guards.map((_,i)=>cards.guard(i));
+  return `<div class="below"><div class="ground" aria-hidden="true"></div><section id="how"><div class="wrap">
+    <div class="calm">${metal("h2","How the score is built")}<p class="sub">${MODEL.built[0]} ${MODEL.points?"":`The result is multiplied by the hard rules and the risk factors.`} These are the numbers on your screen right now.</p></div>
+    <div class="sum" id="sum"></div>
+    <div class="proof foil"><div>${math}</div><p>${says}</p></div>
+    <div class="ledger foil"><h3>${metal("span",MODEL.points?"Every area, in numbers":"Every factor, in numbers")}</h3><div class="scroll"><table><thead></thead><tbody id="ledger"></tbody></table></div></div>
+  </div></section>
+  <section id="ideas"><div class="wrap"><div class="calm">${metal("h2",MODEL.methods?"The ideas behind it":"What keeps it fair")}</div>
+    <div class="ideas">${list.map(([t,d,svg])=>`<article class="foil"><svg viewBox="0 0 280 130" aria-hidden="true">${svg}</svg><h3>${metal("span",t)}</h3><p>${esc(d)}</p></article>`).join("")}</div>
+  </div></section></div>`;
+}
+
+/* ─── STATE TO SCREEN ──────────────────────────────────────── */
+const el={score:$("#score"),delta:$("#delta"),verdict:$("#verdict"),notes:$("#notes"),meter:$("#meter"),mini:$("#mini"),say:$("#say"),toast:$("#toast"),sum:$("#sum"),ledger:$("#ledger")};
+let now=null, shown=0, rolling=0, before=null, calm=0, talk=0;
+
+/* every input shows what the model holds */
+function fill(){
+  all("[data-key]").forEach(x=>{
+    const v=MODEL.get(+x.dataset.i,x.dataset.key);
+    if(x.type==="range"){ x.value=v; slid(x,v); }
+    else if(x.type==="number"){ x.value=v; money(x,v); }
+    else { x.setAttribute("aria-checked",v===1); $("span",x).textContent=v===1?"Yes":"No"; }
+    capped(x,v);
+  });
+  all("[data-risk]").forEach(x=>{ const v=MODEL.risk(+x.dataset.risk); if(x.type==="range"){ x.value=v; slid(x,v); } else x.setAttribute("aria-checked",+x.dataset.v===v); });
+  if(MODEL.who){ $("#who").value=MODEL.who.name; $("#role").value=MODEL.who.role; $("#before").value=MODEL.who.before; }
+}
+function slid(x,v){ x.style.setProperty("--p",clamp((v-x.min)/(x.max-x.min))); const o=x.parentElement.querySelector("output"); if(o) o.textContent=ok(+v)?(+v).toFixed(2):"–"; x.setAttribute("aria-valuetext",(+v).toFixed(2)); }
+function money(x,v){ const o=x.closest(".field").querySelector("[data-money]"); if(o) o.textContent=rupees(+v); }
+function capped(x,v){ const f=x.closest(".field"); if(!f||!f.querySelector(".cap")) return; const k=factors()[+x.dataset.i].fields.find(q=>q.key===x.dataset.key); f.classList.toggle("over",v>k.cap); }
+
+function words(r){
+  const names=hills().map(f=>f.name), good=r.add.slice(0,names.length), top=good.indexOf(Math.max(...good)), low=(MODEL.points?good:r.x).indexOf(Math.min(...(MODEL.points?good:r.x)));
+  if(!ok(r.score)) return ["No score","These answers can't be scored together. Try another number in the field you just changed."];
+  const failed=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).map(x=>x[0]);
+  if(failed.length) return ["Stopped",`${failed.length===1?`One hard rule fails (${failed[0]})`:`${failed.length} hard rules fail (${failed.slice(0,2).join(", ")}${failed.length>2?" and more":""})`}, so the score is zero whatever the rest says.`];
+  const name=MODEL.bands[r.index]??"Zero";
+  if(MODEL.points) return [`${name==="Low"?"A low month":name==="Solid"?"A solid month":name==="Strong"?"A strong month":name==="Exceptional"?"An exceptional month":"An outstanding month"}`,good[top]>0?`${names[top]} adds the most, ${signed(good[top])}. ${names[low]} adds the least, ${signed(good[low])}.`:"No points yet. Open an area and add what was done."];
+  return [name,`${names[top]} lifts the score the most, by ${num(good[top])} points. ${names[low]} is the weakest factor, at ${num(r.x[low])}.`];
+}
+function notes(r){
+  if(MODEL.points) return `<div class="chain"><span><b>${num(r.before)}</b>so far</span><i>${r.score<0?"−":"+"}</i><span><b>${num(Math.abs(r.score))}</b>this month</span><i>=</i><span><b>${num(r.total)}</b>in total</span></div><p>${esc(r.standing)}</p>`;
+  const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, n=MODEL.rules.length, off=Math.round((1-r.M)*100);
+  return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button><button type="button" data-go="risks">${off?'<i class="swatch"></i>':""}${off?`Risk factors take ${off}% off`:r.M<1?"Risk factors take less than 1% off":"Risk factors take nothing off"}</button>`;
+}
+/* the sum on your screen, in tiles */
+function sum(r){
+  const tile=(v,t,c="")=>`<div class="tile foil ${c}">${metal("b",v)}<span>${t}</span></div>`, sign=s=>`<i>${s}</i>`;
+  if(MODEL.points){ const areas=r.score-r.bonus+r.off; return tile(num(r.before),"points so far")+sign(areas<0?"−":"+")+tile(num(Math.abs(areas)),"from the eight areas")+sign("+")+tile(num(r.bonus),"recognition")+sign("−")+tile(num(r.off),"taken off")+sign("=")+tile(num(r.total),esc(r.standing.toLowerCase()),"end"); }
+  const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length;
+  return tile("100","the highest score")+sign("×")+tile(String(r.G),bad?`${many(bad)} hard ${bad===1?"rule fails":"rules fail"}`:"every hard rule passes")+sign("×")+tile(num(r.M,r.M*100%1>0.001&&r.M*100%1<0.999?3:2),`${many(MODEL.risks.length)} risk factors, multiplied`)+sign("×")+tile(num(r.core,4),MODEL.formula==="sum"?`${many(hills().length)} factors, weighed and added`:`${many(hills().length)} factors, blended`)+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
+}
+function ledger(r){
+  const head=MODEL.points?["Area","Points","Share of a full month"]:["Factor","Own score",...(r.counted?["As it counts"]:[]),"Weight","Adds"];
+  $("thead",el.ledger.parentElement).innerHTML="<tr>"+head.map(h=>`<th scope="col">${h}</th>`).join("")+"</tr>";
+  const body=MODEL.points?hills().map((f,i)=>[f.name,signed(r.add[i]),Math.round(clamp(r.x[i])*100)+"%"]).concat(r.bonus?[["Recognition",signed(r.bonus),""]]:[],r.off?[["Points taken off",signed(-r.off),""]]:[])
+    :hills().map((f,i)=>[f.name,num(r.x[i],3),...(r.counted?[num(r.counted[i],3)]:[]),f.weight.toFixed(MODEL.formula==="sum"?2:3),signed(r.add[i])]);
+  const most=Math.max(1e-9,...r.add.map(Math.abs)), rod=i=>i<hills().length?`<i class="rod"><i style="width:${(clamp(Math.abs(r.add[i]||0)/most)*100).toFixed(1)}%"></i></i>`:"";
+  const foot=MODEL.points?[["This month",signed(r.score),""],["In total",num(r.total),""]]:[["The score","",...(r.counted?[""]:[]),"",num(r.score)]];
+  el.ledger.innerHTML=body.map((c,k)=>`<tr${r.add[k]<0?' class="minus"':""}>${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row"><div><span>${esc(x)}</span>${rod(k)}</div></th>`).join("")}</tr>`).join("")+foot.map(c=>`<tr class="foot">${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row">${x}</th>`).join("")}</tr>`).join("");
+}
+function put(v){ const t=num(v); el.score.textContent=t; el.score.dataset.t=t; el.score.style.setProperty("--len",Math.max(t.replace(".","").length+(t.includes(".")?0.4:0),2.4)); }
+function roll(to){
+  cancelAnimationFrame(rolling); if(!ok(to)||!ok(shown)||Scene.still){ shown=to; put(to); return; }
+  const from=shown, t0=performance.now(), long=Math.abs(to-from)>max*0.08?700:260;
+  const go=t=>{ const k=clamp((t-t0)/long), e=1-Math.pow(1-k,3); shown=from+(to-from)*e; put(k<1?shown:to); if(k<1) rolling=requestAnimationFrame(go); else shown=to; }; rolling=requestAnimationFrame(go);
+}
+/* touched: the factor that was changed, or -1 */
+function paint(touched=-1,quiet=false){
+  const r=now=MODEL.read(), label=(r.band||"").toLowerCase(), dead=r.G===0||!ok(r.score); r.index=dead&&!MODEL.points?-1:MODEL.bands.findIndex(b=>label.startsWith(b.toLowerCase()));
+  const part=clamp((ok(r.score)?r.score:0)/max), raw=clamp((r.M?r.score/r.M:0)/max), most=Math.max(0.001,...r.add.map(a=>Math.abs(a)||0));
+  if(!quiet&&ok(r.score)){ before??=ok(shown)?shown:r.score; const d=r.score-before; el.delta.textContent=Math.abs(d)<0.005?"":signed(d); el.delta.classList.toggle("on",Math.abs(d)>=0.005); clearTimeout(calm); calm=setTimeout(()=>{ before=null; el.delta.classList.remove("on"); },2600); }
+  roll(r.score);
+  const [head,rest]=words(r); el.verdict.innerHTML=`<b>${esc(head)}.</b> ${esc(rest)}`; el.notes.innerHTML=notes(r);
+  document.documentElement.classList.toggle("dead",dead);
+  el.meter.style.setProperty("--s",part); el.meter.style.setProperty("--raw",Math.max(part,raw)); el.meter.classList.toggle("off",r.score>max);
+  el.meter.setAttribute("aria-label",`${num(r.score)} ${MODEL.points?"points":"out of "+max}, ${head}`); all(".names span",el.meter).forEach((x,i)=>x.classList.toggle("on",i===r.index));
+  $("b",el.mini).textContent=num(r.score); $("span",el.mini).textContent=head; el.mini.style.setProperty("--s",part);
+  factors().forEach((f,i)=>{
+    const row=$("#f"+i); if(!row) return; const a=r.add[i];
+    $("[data-add]",row).textContent=signed(a); $("[data-own]",row).textContent=f.extra?"points":MODEL.points?"points":`${num(r.x[i])}, ${grade(r.x[i])}`;
+    $(".rod i",row).style.width=clamp(Math.abs(a||0)/most)*100+"%"; row.classList.toggle("minus",a<0); row.style.setProperty("--g",MODEL.points?0.8:clamp(0.35+0.65*(r.x[i]||0)));
+    const dl=$(".working dl",row); if(dl&&r.working) dl.innerHTML=r.working[i].map(([n,c,v])=>`<div><dt>${esc(n)} <code>${esc(c)}</code></dt><dd>${esc(v)}</dd></div>`).join("")+`<div class="end"><dt>Score of this factor</dt><dd>${num(r.x[i],4)}</dd></div>`+(r.counted&&Math.abs(r.counted[i]-r.x[i])>1e-9?`<div><dt>Stretched, as it counts</dt><dd>${num(r.counted[i],4)}</dd></div>`:"");
+  });
+  all(".tags button").forEach((x,i)=>{ $("i",x).textContent=MODEL.points?signed(r.add[i]):num(r.x[i]); });
+  all("[data-rule]").forEach((x,i)=>{ const p=MODEL.passed(i); x.setAttribute("aria-checked",p); $("em",x).textContent=p?"Passed":"Failed"; $(".lamp",x).innerHTML=p?icon.tick:icon.cross; });
+  all(".risk").forEach((x,i)=>{ const off=Math.round((1-MODEL.risk(i))*100); $("em",x).textContent=($("[type=range]",x)?num(MODEL.risk(i),2)+", ":"")+(off?`takes ${off}% off`:"takes nothing off"); x.classList.toggle("cuts",off>0); });
+  el.sum.innerHTML=sum(r); ledger(r); if(MODEL.months) months();
+  Scene.show({h:r.x,add:r.add,score:part,raw:Math.max(part,raw),dead:r.G===0});
+  if(touched>=0&&touched<hills().length) Scene.pulse(touched);
+  clearTimeout(talk); talk=setTimeout(()=>{ el.say.textContent=`${num(r.score)}. ${head}. ${rest}`; },900);
+}
+function months(){
+  const list=MODEL.months(), box=$("#past"); if(!list.length){ box.innerHTML=`<p class="empty">No month is closed yet. Close one, and it appears here.</p>`; return; }
+  const top=Math.max(1,...list.map(m=>Math.max(0,m.cumulative_score)));
+  box.innerHTML=`<h3>${metal("span","Closed months")}</h3><div class="stairs" aria-hidden="true">${list.slice(-12).map(m=>{ const h=Math.max(0,m.cumulative_score)/top*100, own=clamp(m.monthly_score/Math.max(1,m.cumulative_score))*100; return `<div><b>${esc(m.cumulative_score)}</b><i style="height:${h}%"><u style="height:${own}%"></u></i></div>`; }).join("")}</div>
+  <div class="scroll"><table><thead><tr><th scope="col">Month</th><th scope="col">Role</th><th scope="col">Points</th><th scope="col">Total</th></tr></thead><tbody>${list.map(m=>`<tr><th scope="row">${esc(m.label)}</th><td>${esc(m.roleName)}</td><td>${esc(m.monthly_score)}<small>${esc(m.band)}</small></td><td>${esc(m.cumulative_score)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+/* ─── WHAT YOU CAN DO ──────────────────────────────────────── */
+let hide=0; function toast(t){ el.toast.textContent=t; el.toast.classList.add("on"); clearTimeout(hide); hide=setTimeout(()=>el.toast.classList.remove("on"),2200); }
+function choose(i){ Scene.pick(i); all(".tags button").forEach((x,k)=>x.classList.toggle("on",k===i)); all(".row").forEach((x,k)=>x.classList.toggle("on",k===i)); }
+function unfold(i,open){ const row=$("#f"+i), head=$(".head",row); open??=head.getAttribute("aria-expanded")!=="true"; head.setAttribute("aria-expanded",open); row.classList.toggle("open",open); if(open) choose(i); else if(row.classList.contains("on")) choose(-1); }
+function show(id,focus){ all('.bar [role="tab"]').forEach(t=>{ const on=t.id==="t-"+id; t.setAttribute("aria-selected",on); t.tabIndex=on?0:-1; if(on&&focus) t.focus(); }); all('[role="tabpanel"]').forEach(p=>{ p.hidden=p.id!=="p-"+id; }); }
+const bring=x=>x.scrollIntoView({behavior:Scene.still?"instant":"smooth",block:"start"});
+function pick(i){ show("factors"); if(!$("#f"+i).classList.contains("open")) unfold(i,true); else choose(i); setTimeout(()=>bring($("#f"+i)),30); }
+function change(x,v){ const i=+x.dataset.i; MODEL.set(i,x.dataset.key,v); capped(x,MODEL.get(i,x.dataset.key)); if(i<hills().length&&!$("#f"+i).classList.contains("on")) choose(i); paint(i); }
+const doing={
+  random(){ MODEL.randomize(); rebuilt(); toast("Filled in random answers"); }, reset(){ MODEL.reset(); rebuilt(); toast("Back to the sample"); },
+  copy(){ const t=MODEL.summary(); (navigator.clipboard?.writeText(t)??Promise.reject()).then(()=>toast("Summary copied"),()=>toast("Your browser didn't allow the copy")); },
+  save(){ Promise.resolve(App.save(MODEL.file,MODEL.save())).then(done=>toast(done===false?"The file was not saved":"File saved")); }, load(){ $("#file").click(); },
+  close(){ MODEL.closeMonth(); rebuilt(); toast(`Month closed. The total is now ${MODEL.who.before}`); }
+};
+/* everything may have changed: a role can bring other inputs */
+let role=MODEL.who?.role;
+function rebuilt(){
+  if(MODEL.who&&MODEL.who.role!==role){ role=MODEL.who.role; const open=all(".row.open").map(x=>+x.id.slice(1)); $("#p-factors").innerHTML=rows(); open.forEach(i=>{ $("#f"+i).classList.add("open"); $("#f"+i+" .head").setAttribute("aria-expanded",true); }); }
+  before=null; fill(); paint(); Scene.sweep();
+}
+app.addEventListener("click",e=>{
+  const x=e.target.closest("button"); if(!x) return; const d=x.dataset;
+  if(x.classList.contains("head")) unfold(+x.closest(".row").id.slice(1));
+  else if(d.act) doing[d.act](); else if(d.pick) pick(+d.pick); else if(d.go){ show(d.go); if(innerWidth<=1020) bring($("#inputs")); }
+  else if(d.rule){ MODEL.flip(+d.rule); paint(); if(!now.G) return; Scene.sweep(); }
+  else if(d.risk){ MODEL.setRisk(+d.risk,+d.v); fill(); paint(); }
+  else if(x.getAttribute("role")==="tab") show(x.id.slice(2));
+  else if(x.classList.contains("switch")){ const v=MODEL.get(+d.i,d.key)===1?0:1; x.setAttribute("aria-checked",v===1); $("span",x).textContent=v?"Yes":"No"; change(x,v); }
+});
+app.addEventListener("input",e=>{
+  const x=e.target, d=x.dataset;
+  if(x.id==="who") MODEL.who.name=x.value; else if(x.id==="before"){ MODEL.who.before=x.value; paint(); }
+  else if(d.risk){ MODEL.setRisk(+d.risk,parseFloat(x.value)); slid(x,x.value); paint(); }
+  else if(d.key){ const f=kind(factors()[+d.i].fields.find(q=>(q.key??q[0])===d.key)); const v=f.whole?parseInt(x.value):parseFloat(x.value); if(x.type==="range") slid(x,v); else money(x,v); change(x,v); }
+});
+app.addEventListener("change",e=>{
+  if(e.target.id==="role"){ MODEL.who.role=e.target.value; rebuilt(); }
+  if(e.target.id==="file"){
+    const f=e.target.files[0]; e.target.value=""; if(!f) return; const keep=MODEL.save(), read=new FileReader();
+    read.onload=()=>{ try{ MODEL.load(read.result); MODEL.read(); rebuilt(); toast("File opened"); }catch{ MODEL.load(keep); rebuilt(); toast("That file can't be read"); } }; read.readAsText(f);
+  }
+});
+/* a field left empty shows again what the model holds */
+app.addEventListener("focusout",e=>{ const x=e.target; if(x.type==="number"&&x.dataset.key&&(x.value===""||x.closest(".row")&&MODEL.points)) x.value=MODEL.get(+x.dataset.i,x.dataset.key); });
+/* plus and minus: one step for a tap, more while you hold */
+let held=0; const let_go=()=>{ clearTimeout(held); held=0; };
+app.addEventListener("pointerdown",e=>{
+  const b=e.target.closest("[data-by]"); if(!b||e.button) return; if(e.pointerType==="mouse") e.preventDefault(); const x=b.parentElement.querySelector("input"), by=+b.dataset.by;
+  const go=()=>{ const v=Math.max(0,+((parseFloat(x.value)||0)+by).toFixed(4)); x.value=v; money(x,v); change(x,v); };
+  let wait=420; const again=()=>{ go(); wait=Math.max(45,wait*0.8); held=setTimeout(again,wait); };
+  if(e.pointerType==="mouse"){ go(); held=setTimeout(again,wait); } else { const y=scrollY; held=setTimeout(()=>{ if(Math.abs(scrollY-y)<4) again(); },wait); b.onclick=()=>{ b.onclick=null; if(wait===420) go(); }; }
+});
+["pointerup","pointercancel","blur"].forEach(n=>addEventListener(n,let_go)); addEventListener("scroll",let_go,{passive:true});
+app.addEventListener("contextmenu",e=>{ if(e.target.closest("[data-by]")) e.preventDefault(); });
+$(".bar .seg").addEventListener("keydown",e=>{ const t=all('.bar [role="tab"]'), i=t.indexOf(document.activeElement), by={ArrowRight:1,ArrowLeft:-1}[e.key]; if(by&&i>=0){ e.preventDefault(); show(t[(i+by+t.length)%t.length].id.slice(2),true); } });
+app.addEventListener("focusin",e=>{ const row=e.target.closest(".row.open"); if(row&&e.target.closest(".fold")) choose(+row.id.slice(1)); });
+/* the edge of each slab catches the light of the mouse */
+if(!Scene.lite) app.addEventListener("pointermove",e=>{ const f=e.target.closest(".foil"); if(!f) return; const b=f.getBoundingClientRect(); f.style.setProperty("--mx",e.clientX-b.left+"px"); f.style.setProperty("--my",e.clientY-b.top+"px"); },{passive:true});
+/* small slabs also lean towards it */
+if(!Scene.lite&&!Scene.still&&matchMedia("(hover: hover)").matches){ let on=null;
+  app.addEventListener("pointermove",e=>{ const f=e.target.closest(".tile, .ideas article"); if(on&&on!==f){ on.style.removeProperty("transform"); on.classList.remove("lean"); } on=f; if(!f) return;
+    const b=f.getBoundingClientRect(), x=clamp((e.clientX-b.left)/b.width)-0.5, y=clamp((e.clientY-b.top)/b.height)-0.5; f.classList.add("lean"); f.style.transform=`perspective(900px) translateY(-4px) rotateX(${(-y*11).toFixed(2)}deg) rotateY(${(x*13).toFixed(2)}deg)`; },{passive:true});
+  app.addEventListener("pointerleave",()=>{ if(on){ on.style.removeProperty("transform"); on.classList.remove("lean"); on=null; } });
+}
+/* on a phone the score stays in sight while you change the inputs */
+const sight={score:true,panel:false}, bar=()=>el.mini.classList.toggle("on",!sight.score&&sight.panel);
+new IntersectionObserver(e=>{ sight.score=e[0].isIntersecting; bar(); },{rootMargin:"-70px 0px 0px"}).observe(el.score);
+new IntersectionObserver(e=>{ sight.panel=e[0].isIntersecting; bar(); },{rootMargin:"-70px 0px -30% 0px"}).observe($("#inputs"));
+/* slabs lower down swing up as they come into view */
+if(!Scene.still){ const io=new IntersectionObserver(list=>list.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -6% 0px"}); all("#how .foil:not(.tile), #ideas .foil, #how .sum").forEach((x,i)=>{ x.classList.add("wait"); x.style.setProperty("--d",(x.closest(".ideas")?i%4*70:0)+"ms"); io.observe(x); }); }
+
+fill();
+Scene.shape(hills().map(f=>f.weight??1),MODEL.stops.map(s=>s/max),all(".tags button"));
+Scene.start({host:$("#scene"),crown:$("#crown"),onPick:pick});
+paint(-1,true);
+if(innerWidth>1020) unfold(0,true); choose(-1);
+}
+mount(MODEL);
 </script>
 </body>
 </html>
