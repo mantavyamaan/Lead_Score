@@ -10,7 +10,7 @@ You can access my models here:
 
 The Lead Scoring Model is a multi-dimensional scoring framework designed to evaluate, rank, and prioritize sales leads based on their likelihood of conversion and long-term business value.
 
-Unlike traditional lead scoring systems that rely on a few simple metrics, this model combines financial qualification, buying intent, engagement behaviour, organizational fit, risk assessment, and historical performance into a single standardized score ranging from **0–100**.
+Unlike traditional lead scoring systems that rely on a few simple metrics, this model combines financial qualification, buying intent, engagement behaviour, organizational fit, competition, and historical performance into a single standardized score ranging from **0–100**.
 
 The objective is to help sales teams:
 
@@ -54,16 +54,13 @@ Raw Lead Data
 Feature Engineering
 ↓
 
-Dimension-wise Scores
+Dimension-wise Scores (0 to 1 each)
 ↓
 
-Normalization
+Weighted Aggregation (Choquet integral)
 ↓
 
-Weighted Aggregation
-↓
-
-Modifiers & Penalties
+Hard Gates & Modifiers
 ↓
 
 Final Lead Score (0–100)
@@ -72,125 +69,34 @@ Final Lead Score (0–100)
 
 # Core Evaluation Dimensions
 
-The scoring framework evaluates leads across several business factors, including:
+The full model scores every lead on ten dimensions:
 
-## Financial Qualification
+| Dimension | What it looks at |
+|-----------|------------------|
+| Financial Qualification | Budget against price, how firmly it is confirmed, funding source, budget year, procurement |
+| Need & Product Fit | Industry and solution fit, features they need and we have, compliance, custom work, how happy they are with what they use now |
+| Authority & Decision Structure | Seniority and say of the contact, stakeholders met and on our side, access to senior people |
+| Timeline & Urgency | Days to the decision, trigger events, next step, competing priorities |
+| Engagement Behaviour | Email, meetings, calls, website, downloads, pricing visits and demo requests, how recent they are and whether activity is rising |
+| Company & Market Fit | Segment, size, revenue, technology, region, growth, financial health |
+| Lead Source Quality | How well the channel and campaign convert, inbound or outbound |
+| Competitive Landscape | Number of competitors, past win rate, incumbent, switching cost, differentiation |
+| Relationship & Trust | Earlier business, executive sponsor, sentiment, references, bad experiences |
+| Strategic & Lifetime Value | Lifetime value against acquisition cost, expansion, brand value, churn risk |
 
-Measures whether the lead has the financial capability to purchase.
-
-Examples include:
-
-- Budget
-- Revenue
-- Company size
-- Financial stability
-
----
-
-## Need & Product Fit
-
-Evaluates how well the organization's needs match the offered solution.
-
-Factors include:
-
-- Business pain points
-- Product relevance
-- Expected value creation
-- Use-case alignment
-
----
-
-## Authority & Decision Structure
-
-Determines whether the contact can influence purchasing decisions.
-
-Examples:
-
-- Decision maker
-- Budget owner
-- Technical evaluator
-- Procurement involvement
-
----
-
-## Engagement Quality
-
-Measures how actively the lead interacts with the company.
-
-Signals include:
-
-- Website visits
-- Email opens
-- Email clicks
-- Form submissions
-- Webinar participation
-- Content downloads
-- Product demonstrations
-
-Higher engagement generally indicates stronger buying intent.
-
----
-
-## Sales Readiness
-
-Measures how close the lead is to making a purchase.
-
-Typical indicators include:
-
-- Demo requested
-- Pricing discussion
-- Proposal requested
-- Sales meetings completed
-- Trial usage
-
----
-
-## Historical Performance
-
-Incorporates historical conversion behaviour into the scoring system.
-
-Examples include:
-
-- Similar customer conversions
-- Historical close rates
-- Industry conversion statistics
-
-Confidence-adjusted historical metrics help reduce uncertainty caused by small sample sizes.
-
----
-
-## Risk Assessment
-
-Identifies factors that reduce the probability of successful conversion.
-
-Possible risks include:
-
-- Budget uncertainty
-- Long procurement cycles
-- Low response rates
-- Competitive threats
-- Contract complexity
-
-Higher risk results in score penalties.
+The simplified model looks at the five that matter most for closing a deal: Money, Fit, Power, Momentum and Edge. Its score has no upper limit.
 
 ---
 
 # Feature Engineering
 
-The model transforms raw CRM data into meaningful numerical features.
+The model turns raw counts and ratings into features between 0 and 1. Examples include:
 
-Examples include:
-
-- Email engagement rate
-- Meeting completion rate
-- Website activity score
-- Sales interaction frequency
-- Product interest level
-- Buying intent indicators
-- Historical conversion rate
-- Organization quality metrics
-
-These engineered features provide stronger predictive capability than raw variables alone.
+- Budget to price ratio
+- Engagement per channel, with diminishing returns
+- Momentum of the weekly activity
+- Days since the last contact
+- Win, conversion and expansion rates with a confidence adjustment
 
 ---
 
@@ -212,7 +118,7 @@ This ensures:
 
 ## Confidence Adjustment
 
-Historical conversion rates are adjusted using confidence intervals.
+Historical rates (win rate, source conversion, confirmed budgets, feature coverage and so on) are replaced by the 5th percentile of their Beta posterior, a careful lower estimate. 9 out of 10 counts as 0.64, and 90 out of 100 as 0.84.
 
 Benefits include:
 
@@ -220,16 +126,16 @@ Benefits include:
 - Produces more reliable estimates
 - Reduces noisy predictions
 
+If there is no history yet, only the stated value counts.
+
 ---
 
 ## Exponential Decay
 
-Recent activities receive greater importance than older interactions.
+Values that lose importance with time or distance fall off smoothly, for example:
 
-For example:
-
-- Recent demo request > Demo six months ago
-- Recent website visit > Historical visit
+- The more days since the last contact, the less the engagement counts
+- The further away the decision or the budget year, the lower the score
 
 This allows the score to reflect current buying intent.
 
@@ -237,26 +143,17 @@ This allows the score to reflect current buying intent.
 
 ## Weighted Aggregation
 
-Each scoring dimension contributes according to its business importance.
+Inside a dimension, a Huber robust average keeps a single unusual value from dominating the score.
 
-The weighted combination produces a comprehensive lead quality estimate while allowing organizations to customize priorities.
+The ten dimensions are combined with a Choquet integral: each has its own weight, and nine pairs strengthen or partly repeat each other. Budget together with a near deadline is worth more than the two alone, for example.
 
 ---
 
-# Modifiers
+# Gates and Modifiers
 
-Additional modifiers refine the overall score.
+Seven hard gates set the score to zero, whatever the rest looks like: no financial ability, a contact who opted out, a duplicate or existing customer, sanctions, a restricted region, a prohibited industry, and a product that can't do the job.
 
-Possible modifiers include:
-
-- Recent activity bonus
-- Engagement consistency
-- Sales velocity
-- Positive buying signals
-- Negative behavioural signals
-- Risk penalties
-
-These modifiers allow the score to capture real-world business behaviour beyond static feature weights.
+Five modifiers between 0.5 and 1 then take points off for incomplete data, stretched sales capacity, complex contracts, payment risk and complex execution. They never add points.
 
 ---
 
@@ -264,16 +161,15 @@ These modifiers allow the score to capture real-world business behaviour beyond 
 
 The final score is standardized onto a **0–100 scale**.
 
-Typical interpretation:
+Interpretation, as on the page:
 
 | Score | Interpretation |
 |--------|----------------|
-| 90–100 | Exceptional lead |
-| 75–89 | High-priority lead |
-| 60–74 | Qualified lead |
-| 40–59 | Moderate potential |
-| 20–39 | Low priority |
-| 0–19 | Very low conversion probability |
+| 90–100 | Exceptional |
+| 75–90 | Strong |
+| 55–75 | Qualified |
+| 30–55 | Developing |
+| 0–30 | Cold |
 
 Organizations may customize these thresholds according to business needs.
 
@@ -322,5 +218,5 @@ Organizations may customize these thresholds according to business needs.
 
 This Lead Scoring Model enables organizations to prioritize opportunities based on measurable business signals rather than intuition.
 
-The framework combines financial capability, organizational fit, engagement behaviour, buying readiness, historical performance, and risk into a single interpretable score, enabling sales teams to improve efficiency, focus on high-value prospects, and increase overall conversion performance while maintaining a transparent and explainable scoring methodology.
+The framework combines financial capability, organizational fit, engagement behaviour, buying readiness, historical performance, and deal risk into a single interpretable score, enabling sales teams to improve efficiency, focus on high-value prospects, and increase overall conversion performance while maintaining a transparent and explainable scoring methodology.
 
