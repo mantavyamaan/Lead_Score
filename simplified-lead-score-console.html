@@ -488,6 +488,7 @@ function betaPPF(p, a, b) {
 function bci(successes, trials, confidence) {
   confidence = confidence === undefined ? 0.05 : confidence;
   if (trials <= 0) return 0.0;
+  successes = Math.min(Math.max(successes, 0), trials);
   return betaPPF(confidence, successes + 1, trials - successes + 1);
 }
 
@@ -1141,7 +1142,7 @@ const App={
          ["project","Project","Project_Score/project-score-console.html","Should we take this project on?"],["growth","Growth","Growth_Model/growth-model-console.html","Is someone growing, month after month?"]],
   /* three of the tools come in two versions */
   versions:{
-    lead:[["lead","Full","Lead_Score/lead-score-console.html",{factors:10,answers:82,rules:7,risks:5,score:"0 to 100"},"Ten factors, looked at in detail. It knows which of them strengthen or repeat each other."],
+    lead:[["lead","Full","Lead_Score/lead-score-console.html",{factors:10,answers:84,rules:7,risks:5,score:"0 to 100"},"Ten factors, looked at in detail. It knows which of them strengthen or repeat each other."],
           ["lead-simple","Simplified","Lead_Score/simplified-lead-score-console.html",{factors:5,answers:42,rules:3,risks:1,score:"No ceiling"},"The five that matter most for closing a deal, weighed and added up."]],
     employee:[["employee","Any role","Employee_Score/employee-score-console.html",{factors:12,answers:86,rules:7,risks:5,score:"0 to 100"},"Twelve parts of the job that matter whatever someone does."],
               ["employee-role","By role","Employee_Score/role-specific-employee-score-console.html",{factors:15,answers:"132 to 139",rules:7,risks:5,score:"0 to 100"},"The same twelve, and three more for the role itself: sales, projects, HR, accounts, team manager or vendor manager."]],

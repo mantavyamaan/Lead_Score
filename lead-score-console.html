@@ -474,20 +474,25 @@ function betaPPF(p,a,b){ // inverse CDF via bisection
   return (lo+hi)/2;
 }
 function bci(successes, trials, confidence=0.05){
-  if(trials<=0) return 0.0;
-  const s=successes, n=trials;
+  if(trials<=0) return null;   // no history, so there is nothing to judge
+  const n=trials, s=Math.min(Math.max(successes,0),n);
   return betaPPF(confidence, s+1, n-s+1);
+}
+function blend(stated, successes, trials){
+  const evidence=bci(successes,trials);
+  return evidence===null ? stated : 0.5*stated+0.5*evidence;
 }
 function edp(x,k){ return Math.exp(-k*x); }
 function ln_norm(count, cap){
   if(cap<=0) return 0.0;
-  return Math.min(Math.log(1+count)/Math.log(1+cap), 1.0);
+  return Math.min(Math.log(1+Math.max(count,0))/Math.log(1+cap), 1.0);
 }
 function sigmoid_transform(x, x0=0.50, k=8.0){
   return 1.0/(1.0+Math.exp(-k*(x-x0)));
 }
 function hrc(values, weights, delta=0.15, maxIter=100, tol=1e-6){
-  let w = weights.slice();
+  let w = weights.filter((_,i)=>values[i]!==null);   // leave out what can't be judged
+  values = values.filter(v=>v!==null);
   const wsum = w.reduce((a,b)=>a+b,0);
   w = w.map(x=>x/wsum);
   let theta = values.reduce((a,v,i)=>a+w[i]*v,0);
@@ -518,13 +523,13 @@ function ewma_mean(values, lam=0.85){
    ============================================================ */
 const SAMPLE = {
   p1:{b:50000,d:45000,c:0.75,t:3,f2:0.7,m:0.5,p:0.75,n_similar_deals:12,n_confirmed_budget:8},
-  p2:{r:0.8,s:0.9,p:0.7,cs:1,d:0.6,t:0.85,c:0.2,c2:0.8,u:3,n_features_needed:20,n_features_available:17},
+  p2:{r:0.8,s:0.9,p:0.7,cs:1,d:0.6,c:0.2,c2:0.8,u:3,n_features_needed:20,n_features_available:17},
   p3:{r:0.8,d:1,n:4,o:0.8,p:0.7,n_stakeholders_met:4,n_stakeholders_supportive:3},
   p4:{t:45,t1:1,t2:30,ep:0.8,ns:1,cp:0.3},
-  p5:{n1:10,n2:5,n3:3,n4:4,n5:8,n6:2,n7:3,n8:1,n9:2,t:7,v:1.5,c:4,m:1,weekly_engagement:[0.3,0.4,0.5,0.55,0.7,0.8,0.85,0.9]},
+  p5:{n1:10,n2:5,n3:3,n4:4,n5:8,n6:2,n7:3,n8:1,n9:2,t:7,c:4,m:1,weekly_engagement:[0.3,0.4,0.5,0.55,0.7,0.8,0.85,0.9]},
   p6:{seg:0.9,emp:0.8,rev:0.7,tech:0.85,geo:1.0,gro:0.7,f:0.8,d:0.75,l:0.9},
   p7:{q:0.75,p:0.8,r:0.7,s:1.0,n_leads_from_source:40,n_converted_from_source:22},
-  p8:{n:3,w:0.6,s:0.3,d:0.8,c:0.4,k:0,n_competitive_deals:30,n_wins:18},
+  p8:{n:3,s:0.3,d:0.8,c:0.4,k:0,n_competitive_deals:30,n_wins:18},
   p9:{pb:1.0,rt:18,nps:0.5,es:0.5,t:0.7,rc:0.8,n:0},
   p10:{ltv:1500000,cac:400000,cs:0.7,b:0.6,m:0.5,e:0.65,c:0.3,n_similar_accounts:15,n_expanded:9},
   gates:["f","f","f","f","f","f","f"],
@@ -536,9 +541,9 @@ let D = JSON.parse(JSON.stringify(SAMPLE));
    PARAMETER COMPUTATIONS — ported one-to-one
    ============================================================ */
 function computeP1(p){
-  const br_raw=Math.min(p.b/p.d,1.0);
+  const br_raw=Math.min(Math.max(p.b,0)/Math.max(p.d,1),1.0);
   const Br=sigmoid_transform(br_raw,0.70,10.0);
-  const C=0.5*p.c+0.5*bci(p.n_confirmed_budget,p.n_similar_deals);
+  const C=blend(p.c,p.n_confirmed_budget,p.n_similar_deals);
   const F1=edp(p.t,0.25);
   const X1=hrc([Br,C,F1,p.f2,p.m,p.p],[0.45,0.17,0.12,0.12,0.08,0.06]);
   return {X:X1, math:{Br_sigmoid:Br,C_blended:C,F1_decay:F1,F2:p.f2,M:p.m,P:p.p}};
@@ -546,7 +551,7 @@ function computeP1(p){
 function computeP2(p){
   const T_tech=bci(p.n_features_available,p.n_features_needed);
   const F_pos=hrc([p.r,p.s,p.p,T_tech],[0.25,0.30,0.20,0.25]);
-  const F_neg=hrc([1-0.4*p.d*p.cs,1-0.25*p.c,edp(1-p.c2,3.0)],[0.40,0.25,0.35]);
+  const F_neg=hrc([1-0.4*p.cs*(1-p.d),1-0.25*p.c,edp(1-p.c2,3.0)],[0.40,0.25,0.35]);
   const U=ln_norm(p.u,6);
   const X2=hrc([F_pos,F_neg,U],[0.45,0.40,0.15]);
   return {X:X2, math:{F_pos,F_neg,U_score:U,T_bci:T_tech}};
@@ -554,7 +559,7 @@ function computeP2(p){
 function computeP3(p){
   const Ac=p.r*p.d;
   const N=ln_norm(p.n,5);
-  const O=0.5*p.o+0.5*bci(p.n_stakeholders_supportive,p.n_stakeholders_met);
+  const O=blend(p.o,p.n_stakeholders_supportive,p.n_stakeholders_met);
   const X3=hrc([Ac,N,O,p.p],[0.30,0.30,0.25,0.15]);
   return {X:X3, math:{Ac,N_score:N,O_combined:O,P_access:p.p}};
 }
@@ -572,10 +577,10 @@ function computeP5(p){
   const Rd=edp(p.t,0.033);
   const ew=ewma_mean(p.weekly_engagement,0.85);
   const sm=mean(p.weekly_engagement);
-  const Vb=Math.min(Math.max(0,(ew-sm)/Math.max(sm,0.01)),1.0)*0.15;
-  const Dc=ln_norm(p.c,5)*0.10;
+  const Vb=Math.min(Math.max(0,(ew-sm)/Math.max(sm,0.01)),1.0);
+  const Dc=ln_norm(p.c,5);
   const Np=edp(p.m,0.3);
-  const Ecore=hrc([Ec*Rd,Vb,Dc],[0.75,0.15,0.10]);
+  const Ecore=0.75*Ec*Rd+0.15*Vb+0.10*Dc;
   const X5=sigmoid_transform(Ecore*Math.sqrt(Np),0.3,8.0);
   return {X:X5, math:{E_composite:Ec,R_decay:Rd,V_bonus:Vb,D_channel:Dc,N_penalty:Np}};
 }
@@ -586,7 +591,7 @@ function computeP6(p){
   return {X:X6, math:{X6_raw:raw}};
 }
 function computeP7(p){
-  const Q=0.5*p.q+0.5*bci(p.n_converted_from_source,p.n_leads_from_source);
+  const Q=blend(p.q,p.n_converted_from_source,p.n_leads_from_source);
   const X7=hrc([Q,p.p,p.r,p.s],[0.55,0.15,0.10,0.20]);
   return {X:X7, math:{Q_blended:Q,P_camp:p.p,R_data:p.r,S_dir:p.s}};
 }
@@ -600,14 +605,14 @@ function computeP8(p){
 }
 function computeP9(p){
   const Rten=p.pb*ln_norm(p.rt,36);
-  const Rtrust=hrc([p.es,p.t,p.rc,Math.max(p.nps,0)],[0.30,0.30,0.20,0.20]);
+  const Rtrust=hrc([p.es,p.t,p.rc,(p.nps+1)/2],[0.30,0.30,0.20,0.20]);
   const Rneg=edp(p.n,1.5);
   const X9=Rneg*hrc([Rten,Rtrust],[0.40,0.60]);
   return {X:X9, math:{R_ten:Rten,R_trust:Rtrust,R_neg:Rneg}};
 }
 function computeP10(p){
-  const Vltv=sigmoid_transform(p.ltv/p.cac,3.0,1.5);
-  const Cs=0.5*p.cs+0.5*bci(p.n_expanded,p.n_similar_accounts);
+  const Vltv=sigmoid_transform(Math.max(p.ltv,0)/Math.max(p.cac,1),3.0,1.5);
+  const Cs=blend(p.cs,p.n_expanded,p.n_similar_accounts);
   const Vstrat=hrc([p.b,p.m,p.e],[0.30,0.40,0.30]);
   const Vchurn=edp(p.c,1.2);
   const X10=Vchurn*hrc([Vltv,Cs,Vstrat],[0.35,0.25,0.40]);
@@ -672,7 +677,7 @@ const FACTORS=[
     ["s","Solution fit","How directly we solve their problem.","range01"],
     ["p","Problem clarity","How well they can explain the problem.","range01"],
     ["cs","Has a solution today","0 is none, 0.5 is partial, 1 is a full alternative.","range01"],
-    ["d","Unhappy with it","How much the current way frustrates them.","range01"],
+    ["d","Unhappy with it","The more it frustrates them, the less it holds them back.","range01"],
     ["c","Custom work needed","Extra building or setup. Lower is better.","range01"],
     ["c2","Meets their compliance rules","0 is no, 0.5 is partly, 1 is fully.","range01"],
     ["u","Use cases they named","Separate, concrete uses they described.","num"],
@@ -704,6 +709,8 @@ const FACTORS=[
     ["n8","Demo requests","The strongest buying signal.","num"],
     ["n9","Social and community","","num"],
     ["t","Days since the last contact","Recent contact counts for more.","num"],
+    ["before","Activity five to eight weeks ago","0 is silent, 1 is very active.","range01"],
+    ["lately","Activity in the last four weeks","Rising activity is a good sign.","range01"],
     ["c","Different channels used","Email, calls, meetings and so on.","num"],
     ["m","Bad signals","Unsubscribes, no-shows. Lower is better.","num"]]},
   {name:"Company", ask:"Is this the kind of company we serve well?", fields:[
@@ -785,7 +792,7 @@ function compute(){
   const r=[computeP1(D.p1),computeP2(D.p2),computeP3(D.p3),computeP4(D.p4),computeP5(D.p5),
            computeP6(D.p6),computeP7(D.p7),computeP8(D.p8),computeP9(D.p9),computeP10(D.p10)];
   const X=r.map(o=>o.X);
-  const g=D.gates.map(x=>x==="t"?0:1).reduce((a,b)=>a*b,1);
+  const g=D.gates.map(x=>x==="f"?1:0).reduce((a,b)=>a*b,1);
   const m=D.modifiers.reduce((a,b)=>a*b,1);
   const Xf=X.map((x,i)=> STRETCH.has(i)?sigmoid_transform(x,0.50,8.0):x).map(x=>Math.max(0,Math.min(1,x)));
   const Cmu=choquetIntegral(Xf);
@@ -796,10 +803,16 @@ function compute(){
   const cSum=contrib.reduce((a,b)=>a+b,0)||1;
   return {X,Xf,r,g,m,S,Cmu,muN,add:contrib.map(c=>(c/cSum)*S)};
 }
+/* the page asks for two four-week averages instead of eight weekly numbers */
+const SPAN={before:[0,4], lately:[4,8]};
+function put(i,key,v){
+  v=isNaN(v)?0:v;
+  if(SPAN[key]) D.p5.weekly_engagement.fill(v,...SPAN[key]); else D["p"+(i+1)][key]=v;
+}
 function randomize(){
   FACTORS.forEach((f,i)=>f.fields.forEach(([key,,,type])=>{
     const p=D["p"+(i+1)];
-    if(type==="range01") p[key]=+(Math.random()).toFixed(2);
+    if(type==="range01") put(i,key,+(Math.random()).toFixed(2));
     else if(type==="range11") p[key]=+(Math.random()*2-1).toFixed(2);
     else if(type==="toggle") p[key]=Math.random()<0.5?0:1;
     else if(p[key]>1000) p[key]=Math.round(Math.random()*1500000+50000);
@@ -820,13 +833,14 @@ return {
   noun:"deal", max:100, places:2, stops:[0,30,55,75,90], bands:["Cold","Developing","Qualified","Strong","Exceptional"],
   factors:FACTORS.map((f,i)=>({...f, weight:A_VALS[i]})), rules:RULES,
   risks:RISKS.map(([name,text,min,max])=>({name,text,min,max,step:0.01})),
-  get:(i,key)=>D["p"+(i+1)][key], set:(i,key,v)=>{ D["p"+(i+1)][key]=isNaN(v)?0:v; },
-  passed:i=>D.gates[i]!=="t", flip:i=>{ D.gates[i]=D.gates[i]==="t"?"f":"t"; },
+  get:(i,key)=>SPAN[key] ? +mean(D.p5.weekly_engagement.slice(...SPAN[key])).toFixed(2) : D["p"+(i+1)][key],
+  set:put,
+  passed:i=>D.gates[i]==="f", flip:i=>{ D.gates[i]=D.gates[i]==="f"?"t":"f"; },
   risk:i=>D.modifiers[i], setRisk:(i,v)=>{ D.modifiers[i]=v; },
   read(){
     const c=compute();
     return {score:c.S, G:c.g, M:c.m, core:c.Cmu/c.muN, x:c.X, counted:c.Xf, add:c.add, band:bandFor(c.S).label,
-      working:c.r.map((o,i)=>Object.entries(o.math).map(([code,v],k)=>["sole_vendor"===code?"The only vendor":WORKING[i][k],code,v.toFixed(5)]))};
+      working:c.r.map((o,i)=>Object.entries(o.math).map(([code,v],k)=>["sole_vendor"===code?"The only vendor":WORKING[i][k],code,v===null?"no history":v.toFixed(5)]))};
   },
   reset(){ D=JSON.parse(JSON.stringify(SAMPLE)); }, randomize, summary,
   file:"lead-scenario.json", save:()=>JSON.stringify(D,null,2),
@@ -1223,7 +1237,7 @@ const App={
          ["project","Project","Project_Score/project-score-console.html","Should we take this project on?"],["growth","Growth","Growth_Model/growth-model-console.html","Is someone growing, month after month?"]],
   /* three of the tools come in two versions */
   versions:{
-    lead:[["lead","Full","Lead_Score/lead-score-console.html",{factors:10,answers:82,rules:7,risks:5,score:"0 to 100"},"Ten factors, looked at in detail. It knows which of them strengthen or repeat each other."],
+    lead:[["lead","Full","Lead_Score/lead-score-console.html",{factors:10,answers:84,rules:7,risks:5,score:"0 to 100"},"Ten factors, looked at in detail. It knows which of them strengthen or repeat each other."],
           ["lead-simple","Simplified","Lead_Score/simplified-lead-score-console.html",{factors:5,answers:42,rules:3,risks:1,score:"No ceiling"},"The five that matter most for closing a deal, weighed and added up."]],
     employee:[["employee","Any role","Employee_Score/employee-score-console.html",{factors:12,answers:86,rules:7,risks:5,score:"0 to 100"},"Twelve parts of the job that matter whatever someone does."],
               ["employee-role","By role","Employee_Score/role-specific-employee-score-console.html",{factors:15,answers:"132 to 139",rules:7,risks:5,score:"0 to 100"},"The same twelve, and three more for the role itself: sales, projects, HR, accounts, team manager or vendor manager."]],
